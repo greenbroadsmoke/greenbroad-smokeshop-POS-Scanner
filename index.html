@@ -17,7 +17,7 @@
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -26,21 +26,24 @@
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js"></script>
 
+  <!-- QRCode.js for Multi-Device Team Setup -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            mint: {
+            pos: {
               bg: '#F4F9F5',
               card: '#FFFFFF',
-              border: '#DFECE3',
-              soft: '#ECFDF3',
-              pill: '#DCFCE7',
+              border: '#DCECE1',
               primary: '#16A34A',
               bright: '#22C55E',
-              dark: '#0F2218',
-              muted: '#5B7065'
+              pill: '#DCFCE7',
+              soft: '#F0FDF4',
+              ink: '#0F172A',
+              muted: '#64748B'
             }
           },
           fontFamily: {
@@ -60,41 +63,41 @@
 
     html, body {
       background-color: #F4F9F5;
-      color: #0F2218;
+      color: #0F172A;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
 
-    .pt-safe { padding-top: calc(0.75rem + var(--sat)); }
+    .pt-safe { padding-top: calc(0.65rem + var(--sat)); }
     .pb-safe { padding-bottom: calc(0.5rem + var(--sab)); }
-    .main-bottom-space { padding-bottom: calc(5.5rem + var(--sab)); }
+    .main-bottom-space { padding-bottom: calc(5.75rem + var(--sab)); }
 
     /* Viewfinder emerald flash on successful scan */
     @keyframes scanSuccessFlash {
       0% {
-        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.75), inset 0 0 28px rgba(34, 197, 94, 0.45);
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.85), inset 0 0 28px rgba(34, 197, 94, 0.45);
         border-color: #16A34A;
       }
       55% {
-        box-shadow: 0 0 24px 6px rgba(34, 197, 94, 0.4), inset 0 0 14px rgba(34, 197, 94, 0.2);
+        box-shadow: 0 0 24px 6px rgba(34, 197, 94, 0.35), inset 0 0 14px rgba(34, 197, 94, 0.2);
         border-color: #22C55E;
       }
       100% {
         box-shadow: 0 0 0 0 rgba(34, 197, 94, 0), inset 0 0 0 rgba(34, 197, 94, 0);
-        border-color: #DFECE3;
+        border-color: #DCECE1;
       }
     }
     .scan-flash-active {
       animation: scanSuccessFlash 0.55s ease-out;
     }
 
-    /* Animated mint-green laser sweep */
+    /* Animated green laser sweep */
     @keyframes laserSweep {
-      0%, 100% { transform: translateY(-28px); opacity: 0.5; }
-      50% { transform: translateY(28px); opacity: 1; }
+      0%, 100% { transform: translateY(-24px); opacity: 0.55; }
+      50% { transform: translateY(24px); opacity: 1; }
     }
     .laser-line {
-      animation: laserSweep 1.8s ease-in-out infinite;
+      animation: laserSweep 1.7s ease-in-out infinite;
     }
 
     /* PIN wrong entry shake */
@@ -109,43 +112,93 @@
       animation: pinShake 0.35s ease-in-out;
     }
 
+    /* Floating Employee Price Pop-Up Banner */
+    #pricePopupBanner {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    }
+    #pricePopupBanner.banner-hidden {
+      transform: translate(-50%, -140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #pricePopupBanner.banner-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
-    /* Subtle light scrollbar */
+    input[type="range"] {
+      accent-color: #16A34A;
+    }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #F4F9F5; }
-    ::-webkit-scrollbar-thumb { background: #C5DEC9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #C2DEC9; border-radius: 9999px; }
   </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-mint-pill selection:text-mint-dark">
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-pos-pill selection:text-pos-ink">
+
+  <!-- ==================== FLOATING NON-BLOCKING EMPLOYEE PRICE POP-UP BANNER ==================== -->
+  <div
+    id="pricePopupBanner"
+    onclick="dismissPriceBanner()"
+    role="status"
+    aria-live="polite"
+    class="banner-hidden fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md cursor-pointer rounded-3xl bg-white border-2 border-pos-primary shadow-2xl shadow-emerald-950/15 p-4"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 mb-1">
+          <span id="popupModeBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-pos-pill text-pos-primary">
+            SALE LOGGED
+          </span>
+          <span id="popupCategoryStock" class="text-[11px] font-semibold text-pos-muted truncate">
+            Category • Stock
+          </span>
+        </div>
+        <h3 id="popupProductName" class="text-lg sm:text-xl font-extrabold text-pos-ink leading-tight truncate">
+          Product Name
+        </h3>
+        <p id="popupBarcodeSub" class="font-mono text-[11px] text-pos-muted mt-0.5"></p>
+      </div>
+
+      <div class="text-right shrink-0 pl-2">
+        <div id="popupPriceValue" class="text-4xl font-black text-pos-primary tracking-tight leading-none font-mono">
+          $0.00
+        </div>
+        <span class="block text-[10px] font-semibold text-pos-muted mt-1">Tap to dismiss</span>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== TOP COMPACT HEADER ==================== -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-mint-border pt-safe pb-3 px-4">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pos-border pt-safe pb-2.5 px-4">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-mint-primary to-mint-bright flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-mint-primary/25 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-pos-primary to-pos-bright flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-pos-primary/25 shrink-0">
           GB
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-bold text-mint-dark tracking-tight truncate">Greenbroad POS</h1>
+            <h1 class="text-sm sm:text-base font-extrabold text-pos-ink tracking-tight truncate">Greenbroad POS</h1>
             <span id="headerSyncDot" title="Sync status" class="w-2 h-2 rounded-full bg-slate-300 shrink-0 transition-colors"></span>
           </div>
-          <p id="headerSyncLabel" class="text-[11px] text-mint-muted leading-tight truncate">Local Mode</p>
+          <p id="headerSyncLabel" class="text-[11px] text-pos-muted leading-tight truncate">Not Connected</p>
         </div>
       </div>
 
       <!-- Right Controls: Today's Counter + Camera Start/Stop -->
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="switchTab('history')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-mint-soft border border-mint-border text-xs font-bold text-mint-primary active:scale-95 transition">
+        <button onclick="switchTab('history')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-pos-soft border border-pos-border text-xs font-bold text-pos-primary active:scale-95 transition">
           <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
           <span id="headerTodayCount">0</span>
-          <span class="text-[10px] text-mint-muted font-medium hidden sm:inline">today</span>
         </button>
 
-        <button id="btnHeaderCamToggle" onclick="toggleCamera()" class="px-3 py-1.5 rounded-xl bg-mint-primary hover:bg-green-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-mint-primary/20 active:scale-95 transition">
+        <button id="btnHeaderCamToggle" onclick="toggleCamera()" class="px-3 py-1.5 rounded-xl bg-pos-primary hover:bg-green-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-pos-primary/20 active:scale-95 transition">
           <i id="headerCamIcon" data-lucide="camera" class="w-3.5 h-3.5"></i>
           <span id="headerCamText">Start</span>
         </button>
@@ -154,497 +207,814 @@
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 main-bottom-space">
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-3.5 main-bottom-space">
 
-    <!-- ==================== TAB 1: SCAN ==================== -->
-    <section id="view-scan" class="tab-view active space-y-3.5">
-
-      <!-- Viewfinder Card -->
-      <div id="viewfinderFrame" class="relative rounded-2xl overflow-hidden bg-white border-2 border-mint-border shadow-sm transition-all">
-        <!-- Live Video Container -->
-        <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-[#0F2218] overflow-hidden">
+    <!-- ==================== SHARED CAMERA VIEWFINDER SLOT (MOVES BETWEEN SCAN & COUNT) ==================== -->
+    <div id="sharedCameraCard" class="hidden mb-3">
+      <div id="viewfinderFrame" class="relative rounded-2xl overflow-hidden bg-white border-2 border-pos-border shadow-sm transition-all">
+        <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-slate-900 overflow-hidden">
           <video id="cameraVideo" playsinline autoplay muted class="w-full h-full object-cover transition-transform duration-200"></video>
 
           <!-- Live Scanning Overlay -->
           <div id="scannerOverlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <!-- Top Status Pill -->
-            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-mint-border shadow-sm flex items-center gap-1.5 text-[11px] font-semibold text-mint-dark">
-              <span class="w-2 h-2 rounded-full bg-mint-bright animate-pulse"></span>
-              <span id="activeEnginePill">Live • Scanning</span>
+            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-pos-border shadow-sm flex items-center gap-1.5 text-[11px] font-semibold text-pos-ink">
+              <span class="w-2 h-2 rounded-full bg-pos-bright animate-pulse"></span>
+              <span id="activeEnginePill">Live • Auto-Scan</span>
             </div>
 
-            <!-- Zoom Badge (shown when 2x active) -->
-            <div id="zoomIndicatorPill" class="hidden absolute top-3 right-3 px-2 py-0.5 rounded-full bg-mint-primary text-white text-[10px] font-bold shadow-sm">
+            <div id="zoomIndicatorPill" class="hidden absolute top-3 right-3 px-2 py-0.5 rounded-full bg-pos-primary text-white text-[10px] font-bold shadow-sm">
               2x Zoom
             </div>
 
             <!-- Wide Horizontal 1D Retail Barcode Target Guide -->
             <div class="relative w-[84%] h-[36%] rounded-xl">
-              <span class="absolute top-0 left-0 w-6 h-6 border-t-[3px] border-l-[3px] border-mint-bright rounded-tl-lg"></span>
-              <span class="absolute top-0 right-0 w-6 h-6 border-t-[3px] border-r-[3px] border-mint-bright rounded-tr-lg"></span>
-              <span class="absolute bottom-0 left-0 w-6 h-6 border-b-[3px] border-l-[3px] border-mint-bright rounded-bl-lg"></span>
-              <span class="absolute bottom-0 right-0 w-6 h-6 border-b-[3px] border-r-[3px] border-mint-bright rounded-br-lg"></span>
-              <!-- Animated Mint Scan Line -->
-              <div class="absolute inset-x-3 top-1/2 h-[2px] bg-gradient-to-r from-transparent via-mint-bright to-transparent shadow-[0_0_10px_#22C55E] laser-line"></div>
+              <span class="absolute top-0 left-0 w-6 h-6 border-t-[3px] border-l-[3px] border-pos-bright rounded-tl-lg"></span>
+              <span class="absolute top-0 right-0 w-6 h-6 border-t-[3px] border-r-[3px] border-pos-bright rounded-tr-lg"></span>
+              <span class="absolute bottom-0 left-0 w-6 h-6 border-b-[3px] border-l-[3px] border-pos-bright rounded-bl-lg"></span>
+              <span class="absolute bottom-0 right-0 w-6 h-6 border-b-[3px] border-r-[3px] border-pos-bright rounded-br-lg"></span>
+              <div class="absolute inset-x-3 top-1/2 h-[2px] bg-gradient-to-r from-transparent via-pos-bright to-transparent shadow-[0_0_10px_#22C55E] laser-line"></div>
             </div>
 
-            <p class="mt-3 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-[11px] font-medium text-white/95">
-              Align barcode inside the wide box
+            <p id="viewfinderHintText" class="mt-3 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-[11px] font-medium text-white/95">
+              Align barcode inside the box
             </p>
           </div>
 
           <!-- Camera Idle / Off Placeholder -->
-          <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-mint-soft/95">
-            <div class="w-14 h-14 rounded-2xl bg-white border border-mint-border flex items-center justify-center text-mint-primary mb-3 shadow-sm">
-              <i data-lucide="scan-barcode" class="w-7 h-7"></i>
+          <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-pos-soft/95">
+            <div class="w-12 h-12 rounded-2xl bg-white border border-pos-border flex items-center justify-center text-pos-primary mb-2.5 shadow-sm">
+              <i data-lucide="scan-barcode" class="w-6 h-6"></i>
             </div>
-            <h2 id="cameraStatusTitle" class="text-sm font-bold text-mint-dark mb-1">Camera Off</h2>
-            <p id="cameraStatusDesc" class="text-xs text-mint-muted max-w-xs leading-relaxed mb-4">
-              Tap <span class="text-mint-primary font-semibold">Start Camera</span> for automatic instant scanning, or use a USB scanner / Photo Scan.
+            <h2 id="cameraStatusTitle" class="text-sm font-bold text-pos-ink mb-1">Camera Ready</h2>
+            <p id="cameraStatusDesc" class="text-xs text-pos-muted max-w-xs leading-relaxed mb-3.5">
+              Tap <span class="text-pos-primary font-semibold">Start Camera</span> for instant scanning, or use Photo Scan / USB scanner.
             </p>
-            <button onclick="startCamera()" class="px-5 py-2.5 rounded-xl bg-mint-primary hover:bg-green-700 text-white font-bold text-xs shadow-sm shadow-mint-primary/25 active:scale-95 transition flex items-center gap-2">
+            <button onclick="startCamera()" class="px-5 py-2.5 rounded-xl bg-pos-primary hover:bg-green-700 text-white font-bold text-xs shadow-sm shadow-pos-primary/25 active:scale-95 transition flex items-center gap-2">
               <i data-lucide="camera" class="w-4 h-4"></i>
               <span>Start Camera</span>
             </button>
           </div>
 
-          <!-- Smooth Cooldown Progress Bar -->
+          <!-- Cooldown Progress Bar -->
           <div class="absolute bottom-0 inset-x-0 h-1.5 bg-black/20 overflow-hidden">
-            <div id="cooldownBar" class="h-full w-0 bg-gradient-to-r from-mint-primary to-mint-bright transition-none"></div>
+            <div id="cooldownBar" class="h-full w-0 bg-gradient-to-r from-pos-primary to-pos-bright transition-none"></div>
           </div>
         </div>
 
-        <!-- Viewfinder Toolbar: Camera Selector, Zoom, Mirror, Scan Photo -->
-        <div class="p-2.5 bg-white border-t border-mint-border flex flex-wrap items-center gap-2">
-          <!-- Camera Switcher Dropdown -->
-          <div class="relative flex-1 min-w-[130px]">
-            <select id="cameraSelect" onchange="handleCameraChange()" aria-label="Select Camera" class="w-full appearance-none pl-3 pr-7 py-2 rounded-xl bg-mint-bg border border-mint-border text-xs font-semibold text-mint-dark focus:outline-none focus:border-mint-primary truncate">
+        <!-- Viewfinder Toolbar: Camera Switcher, 2x Zoom, Torch, Photo Scan -->
+        <div class="p-2.5 bg-white border-t border-pos-border flex flex-wrap items-center gap-1.5">
+          <div class="relative flex-1 min-w-[120px]">
+            <select id="cameraSelect" onchange="handleCameraChange()" aria-label="Select Camera" class="w-full appearance-none pl-2.5 pr-7 py-2 rounded-xl bg-pos-bg border border-pos-border text-xs font-semibold text-pos-ink focus:outline-none focus:border-pos-primary truncate">
               <option value="">Default Camera</option>
             </select>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-mint-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-pos-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           </div>
 
-          <!-- 1x / 2x Zoom Toggle -->
-          <button id="btnZoomToggle" onclick="toggleZoom()" class="px-3 py-2 rounded-xl bg-mint-bg border border-mint-border text-xs font-semibold text-mint-dark hover:border-mint-primary/50 active:scale-95 transition flex items-center gap-1">
-            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-mint-primary"></i>
+          <button id="btnZoomToggle" onclick="toggleZoom()" class="px-2.5 py-2 rounded-xl bg-pos-bg border border-pos-border text-xs font-semibold text-pos-ink hover:border-pos-primary/50 active:scale-95 transition flex items-center gap-1">
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-pos-primary"></i>
             <span id="zoomBtnText">1x</span>
           </button>
 
-          <!-- Mirror Toggle -->
-          <button id="btnMirrorToggle" onclick="toggleMirror()" title="Mirror video (helpful for front webcams)" class="px-2.5 py-2 rounded-xl bg-mint-bg border border-mint-border text-xs font-semibold text-mint-muted hover:text-mint-dark active:scale-95 transition flex items-center gap-1">
-            <i data-lucide="flip-horizontal-2" class="w-3.5 h-3.5"></i>
+          <button id="btnTorchToggle" onclick="toggleTorch()" title="Toggle Flashlight" class="hidden px-2.5 py-2 rounded-xl bg-pos-bg border border-pos-border text-xs font-semibold text-pos-muted hover:text-pos-ink active:scale-95 transition flex items-center gap-1">
+            <i data-lucide="flashlight" class="w-3.5 h-3.5"></i>
           </button>
 
-          <!-- Scan Photo Fallback -->
-          <label class="cursor-pointer px-3 py-2 rounded-xl bg-mint-soft border border-mint-border text-xs font-semibold text-mint-primary hover:bg-mint-pill active:scale-95 transition flex items-center gap-1.5">
+          <label class="cursor-pointer px-2.5 py-2 rounded-xl bg-pos-soft border border-pos-border text-xs font-semibold text-pos-primary hover:bg-pos-pill active:scale-95 transition flex items-center gap-1.5">
             <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-            <span>Scan Photo</span>
+            <span>Photo</span>
             <input id="photoScanInput" type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="hidden" />
           </label>
         </div>
       </div>
+    </div>
+
+    <!-- ==================== TAB 1: SCAN (CHECKOUT & PRICE CHECK) ==================== -->
+    <section id="view-scan" class="tab-view active space-y-3">
+      <!-- Mode Toggle Pill (Log Sale vs Price Check) + Catalog Count -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex p-1 rounded-2xl bg-white border border-pos-border shadow-sm">
+          <button id="modeLogSaleBtn" onclick="setScanMode('sale')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pos-primary text-white transition flex items-center gap-1.5">
+            <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+            <span>Log Sale</span>
+          </button>
+          <button id="modePriceCheckBtn" onclick="setScanMode('price_check')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-pos-muted hover:text-pos-ink transition flex items-center gap-1.5">
+            <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+            <span>Price Check</span>
+          </button>
+        </div>
+
+        <button onclick="refreshCatalogFromSheet(true)" title="Sync latest catalog from Google Sheet" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-pos-border text-[11px] font-semibold text-pos-ink hover:border-pos-primary/50 active:scale-95 transition shadow-sm">
+          <span id="scanSheetBadgeDot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+          <span id="scanCatalogCountText">0 items</span>
+          <i id="scanRefreshIcon" data-lucide="refresh-cw" class="w-3 h-3 text-pos-primary"></i>
+        </button>
+      </div>
+
+      <!-- Price Check Notice -->
+      <div id="priceCheckNotice" class="hidden rounded-xl bg-teal-50 border border-teal-200 px-3 py-2 flex items-center gap-2 text-xs font-semibold text-teal-800">
+        <i data-lucide="info" class="w-4 h-4 text-teal-600 shrink-0"></i>
+        <span>Price Check Mode — displays price & stock without logging a sale.</span>
+      </div>
+
+      <!-- Camera Mount Slot for Scan Tab -->
+      <div id="scanCameraSlot"></div>
 
       <!-- Last Scanned Card -->
-      <div class="rounded-2xl bg-white border border-mint-border p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-3">
+      <div class="rounded-2xl bg-white border border-pos-border p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-mint-primary bg-mint-soft px-2 py-0.5 rounded-md">Last Scanned</span>
-              <span id="lastScannedTime" class="text-[11px] text-mint-muted font-mono">--:--:--</span>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="lastScannedBadge" class="text-[10px] font-extrabold uppercase tracking-wider text-pos-primary bg-pos-pill px-2 py-0.5 rounded-md">
+                Last Scanned
+              </span>
+              <span id="lastScannedTime" class="text-[11px] text-pos-muted font-mono">--:--:--</span>
             </div>
-            <div id="lastScannedName" class="text-sm sm:text-base font-bold text-mint-dark truncate mt-1">
+            <div id="lastScannedName" class="text-base font-extrabold text-pos-ink truncate">
               Ready to scan...
             </div>
-            <div id="lastScannedCode" class="font-mono text-xs text-mint-muted truncate mt-0.5">
-              Point camera at a barcode or use USB scanner
+            <div id="lastScannedMeta" class="font-mono text-xs text-pos-muted truncate mt-0.5">
+              Start camera or enter barcode below
             </div>
+            <div id="lastScannedLineTotal" class="text-xs font-bold text-pos-ink mt-1.5 hidden"></div>
           </div>
 
-          <button id="btnQuickPlusOne" onclick="quickIncrementLastScan()" disabled class="shrink-0 px-3.5 py-2.5 rounded-xl bg-mint-soft border border-mint-primary/30 text-mint-primary font-bold text-xs disabled:opacity-40 disabled:border-mint-border disabled:bg-mint-bg disabled:text-mint-muted active:scale-95 transition flex items-center gap-1">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>1 Qty</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Manual Barcode Entry + Test Scan Row -->
-      <div class="rounded-2xl bg-white border border-mint-border p-2.5 shadow-sm flex items-center gap-2">
-        <form onsubmit="handleManualSubmit(event)" class="flex-1 flex items-center gap-2">
-          <div class="relative flex-1">
-            <i data-lucide="keyboard" class="w-4 h-4 text-mint-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input
-              id="manualBarcodeInput"
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              placeholder="Enter barcode manually..."
-              class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-mint-bg border border-mint-border text-sm font-mono text-mint-dark placeholder-mint-muted/70 focus:outline-none focus:border-mint-primary"
-            />
+          <div class="text-right shrink-0 flex flex-col items-end gap-2">
+            <div id="lastScannedPrice" class="text-2xl sm:text-3xl font-black text-pos-primary font-mono leading-none">
+              --
+            </div>
+            <button id="btnQuickPlusOne" onclick="quickIncrementLastScan()" disabled class="px-3 py-1.5 rounded-xl bg-pos-soft border border-pos-primary/35 text-pos-primary font-bold text-xs disabled:opacity-40 disabled:border-pos-border disabled:bg-pos-bg disabled:text-pos-muted active:scale-95 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>1 Unit</span>
+            </button>
           </div>
-          <button type="submit" class="shrink-0 px-4 py-2.5 rounded-xl bg-mint-primary hover:bg-green-700 text-white font-bold text-xs active:scale-95 transition shadow-sm shadow-mint-primary/20">
-            Log
-          </button>
-        </form>
-
-        <button onclick="triggerTestScan()" title="Log a sample barcode to test sound & history" class="shrink-0 px-3 py-2.5 rounded-xl bg-mint-soft border border-mint-border text-mint-primary hover:bg-mint-pill font-semibold text-xs active:scale-95 transition flex items-center gap-1">
-          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Test Scan</span>
-          <span class="sm:hidden">Test</span>
-        </button>
+        </div>
       </div>
 
+      <!-- Manual Barcode Entry -->
+      <form onsubmit="handleManualSaleSubmit(event)" class="rounded-2xl bg-white border border-pos-border p-2.5 shadow-sm flex items-center gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="keyboard" class="w-4 h-4 text-pos-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="manualBarcodeInput"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Enter barcode manually..."
+            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-pos-bg border border-pos-border text-sm font-mono text-pos-ink placeholder-pos-muted/70 focus:outline-none focus:border-pos-primary"
+          />
+        </div>
+        <button type="submit" class="shrink-0 px-4 py-2.5 rounded-xl bg-pos-primary hover:bg-green-700 text-white font-bold text-xs active:scale-95 transition shadow-sm shadow-pos-primary/20">
+          Scan
+        </button>
+      </form>
     </section>
 
-    <!-- ==================== TAB 2: HISTORY ==================== -->
-    <section id="view-history" class="tab-view space-y-4">
-
-      <!-- Summary Pills -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="rounded-2xl bg-white border border-mint-border p-3 text-center shadow-sm">
-          <span class="block text-[10px] uppercase tracking-wider text-mint-muted font-semibold">Today's Units</span>
-          <span id="statUnitsToday" class="block text-xl font-extrabold text-mint-primary mt-0.5 font-mono">0</span>
-        </div>
-        <div class="rounded-2xl bg-white border border-mint-border p-3 text-center shadow-sm">
-          <span class="block text-[10px] uppercase tracking-wider text-mint-muted font-semibold">Unique Items</span>
-          <span id="statUniqueToday" class="block text-xl font-extrabold text-mint-dark mt-0.5 font-mono">0</span>
-        </div>
-        <div class="rounded-2xl bg-white border border-mint-border p-3 text-center shadow-sm">
-          <span class="block text-[10px] uppercase tracking-wider text-mint-muted font-semibold">Sync Status</span>
-          <span id="statSyncStatus" class="block text-xs font-bold text-mint-primary mt-2 truncate">Local</span>
-        </div>
-      </div>
-
-      <!-- Filter Toggle & Clear History -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="inline-flex p-1 rounded-xl bg-white border border-mint-border shadow-sm">
-          <button id="filterTodayBtn" onclick="setHistoryFilter('today')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-mint-primary text-white transition">
-            Today
-          </button>
-          <button id="filterAllBtn" onclick="setHistoryFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-mint-muted hover:text-mint-dark transition">
-            All History
-          </button>
+    <!-- ==================== TAB 2: COUNT (INITIAL INVENTORY & MULTI-DEVICE COUNTING) ==================== -->
+    <section id="view-count" class="tab-view space-y-3">
+      <!-- Count Header: Device/Counter Name + Refresh Catalog -->
+      <div class="rounded-2xl bg-white border border-pos-border p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+          <div class="w-8 h-8 rounded-xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary shrink-0">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          </div>
+          <input
+            id="deviceLabelInput"
+            type="text"
+            onchange="saveDeviceLabel(this.value)"
+            placeholder="Counter name (e.g. Phone 1)"
+            class="w-full px-2.5 py-1.5 rounded-xl bg-pos-bg border border-pos-border text-xs font-semibold text-pos-ink placeholder-pos-muted/70 focus:outline-none focus:border-pos-primary"
+          />
         </div>
 
-        <button onclick="requestClearHistory()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          <span>Clear History</span>
+        <button onclick="refreshCatalogFromSheet(true)" class="px-3 py-1.5 rounded-xl bg-pos-soft border border-pos-border text-pos-primary hover:bg-pos-pill text-xs font-bold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+          <i id="countRefreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Refresh Catalog</span>
         </button>
       </div>
 
-      <!-- Search Input -->
-      <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-mint-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input
-          id="historySearchInput"
-          type="text"
-          oninput="renderHistory()"
-          placeholder="Search by barcode or product name..."
-          class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-mint-border text-sm text-mint-dark placeholder-mint-muted/70 focus:outline-none focus:border-mint-primary shadow-sm"
-        />
-        <button id="btnClearSearch" onclick="clearHistorySearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-mint-muted hover:text-mint-dark">
-          <i data-lucide="x" class="w-4 h-4"></i>
+      <!-- Camera Mount Slot for Count Tab -->
+      <div id="countCameraSlot"></div>
+
+      <!-- Manual Barcode Entry for Count Tab -->
+      <form onsubmit="handleManualCountSubmit(event)" class="rounded-2xl bg-white border border-pos-border p-2.5 shadow-sm flex items-center gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="barcode" class="w-4 h-4 text-pos-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="manualCountBarcodeInput"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Scan or type barcode to count..."
+            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-pos-bg border border-pos-border text-sm font-mono text-pos-ink placeholder-pos-muted/70 focus:outline-none focus:border-pos-primary"
+          />
+        </div>
+        <button type="submit" class="shrink-0 px-4 py-2.5 rounded-xl bg-pos-primary hover:bg-green-700 text-white font-bold text-xs active:scale-95 transition shadow-sm shadow-pos-primary/20">
+          Add / Count
         </button>
+      </form>
+
+      <!-- Counted This Device Session List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-pos-muted">Counted This Device Session</h2>
+          <span id="sessionCountBadge" class="text-[11px] font-bold text-pos-primary bg-pos-pill px-2 py-0.5 rounded-full">0 entries</span>
+        </div>
+        <div id="countSessionList" class="space-y-2"></div>
       </div>
-
-      <!-- History List -->
-      <div id="historyList" class="space-y-2.5"></div>
-
     </section>
 
-    <!-- ==================== TAB 3: SETTINGS ==================== -->
+    <!-- ==================== TAB 3: HISTORY (SALES LOG + INVENTORY CATALOG) ==================== -->
+    <section id="view-history" class="tab-view space-y-3.5">
+      <!-- Sub-Tab Switcher -->
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-white border border-pos-border shadow-sm">
+        <button id="subtabSalesBtn" onclick="setHistorySubTab('sales')" class="py-2 rounded-xl text-xs font-bold bg-pos-primary text-white transition flex items-center justify-center gap-1.5">
+          <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+          <span>Sales Log</span>
+        </button>
+        <button id="subtabCatalogBtn" onclick="setHistorySubTab('catalog')" class="py-2 rounded-xl text-xs font-semibold text-pos-muted hover:text-pos-ink transition flex items-center justify-center gap-1.5">
+          <i data-lucide="package" class="w-3.5 h-3.5"></i>
+          <span>Inventory Catalog</span>
+        </button>
+      </div>
+
+      <!-- SUB-TAB A: SALES LOG -->
+      <div id="subview-sales" class="space-y-3">
+        <!-- Live Units & Revenue Summary -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-white border border-pos-border p-3.5 shadow-sm">
+            <span id="statUnitsLabel" class="block text-[11px] uppercase tracking-wider text-pos-muted font-bold">Units Sold Today</span>
+            <span id="statUnitsValue" class="block text-2xl font-black text-pos-ink mt-0.5 font-mono">0</span>
+          </div>
+          <div class="rounded-2xl bg-white border border-pos-border p-3.5 shadow-sm">
+            <span id="statSalesLabel" class="block text-[11px] uppercase tracking-wider text-pos-muted font-bold">Revenue Today</span>
+            <span id="statSalesValue" class="block text-2xl font-black text-pos-primary mt-0.5 font-mono">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Today vs All Time + PIN-Protected Clear All -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-white border border-pos-border shadow-sm">
+            <button id="filterTodayBtn" onclick="setHistoryFilter('today')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-pos-primary text-white transition">
+              Today
+            </button>
+            <button id="filterAllBtn" onclick="setHistoryFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-pos-muted hover:text-pos-ink transition">
+              All Time
+            </button>
+          </div>
+
+          <button onclick="requestClearHistory()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Clear All</span>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-pos-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="historySearchInput"
+            type="text"
+            oninput="renderSalesHistory()"
+            placeholder="Search sales by name or barcode..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-pos-border text-sm text-pos-ink placeholder-pos-muted/70 focus:outline-none focus:border-pos-primary shadow-sm"
+          />
+          <button id="btnClearHistorySearch" onclick="clearHistorySearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-pos-muted hover:text-pos-ink">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="salesHistoryList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB-TAB B: INVENTORY CATALOG -->
+      <div id="subview-catalog" class="hidden space-y-3">
+        <div class="rounded-2xl bg-white border border-pos-border p-3.5 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-pos-ink">Master Inventory</h2>
+            <p id="catalogSubLabel" class="text-[11px] text-pos-muted">0 items synced from Google Sheets</p>
+          </div>
+          <button onclick="refreshCatalogFromSheet(true)" class="px-3 py-2 rounded-xl bg-pos-primary hover:bg-green-700 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shadow-sm shadow-pos-primary/20">
+            <i id="catalogRefreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Sync Latest</span>
+          </button>
+        </div>
+
+        <!-- Catalog Search -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-pos-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="catalogSearchInput"
+            type="text"
+            oninput="renderInventoryCatalog()"
+            placeholder="Search by name, barcode, or category..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-pos-border text-sm text-pos-ink placeholder-pos-muted/70 focus:outline-none focus:border-pos-primary shadow-sm"
+          />
+          <button id="btnClearCatalogSearch" onclick="clearCatalogSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-pos-muted hover:text-pos-ink">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="catalogListContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS ==================== -->
     <section id="view-settings" class="tab-view space-y-4">
-
-      <!-- 1. Export & Reports -->
-      <div class="rounded-2xl bg-white border border-mint-border p-4 shadow-sm space-y-3">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-mint-soft flex items-center justify-center text-mint-primary">
-            <i data-lucide="download" class="w-4 h-4"></i>
-          </div>
-          <h2 class="text-sm font-bold text-mint-dark">Export & Reports</h2>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button onclick="downloadCSV('today')" class="py-2.5 px-3.5 rounded-xl bg-mint-primary hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition shadow-sm shadow-mint-primary/20">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-            <span>Download Today's CSV</span>
-          </button>
-          <button onclick="downloadCSV('all')" class="py-2.5 px-3.5 rounded-xl bg-mint-bg border border-mint-border hover:border-mint-primary/50 text-mint-dark font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-            <i data-lucide="archive" class="w-4 h-4 text-mint-primary"></i>
-            <span>Download All CSV</span>
-          </button>
-        </div>
-
-        <button onclick="copyDailySummary()" class="w-full py-2.5 px-3.5 rounded-xl bg-mint-soft border border-mint-border hover:bg-mint-pill text-mint-primary font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-          <i data-lucide="copy" class="w-4 h-4"></i>
-          <span>Copy Daily Summary</span>
-        </button>
-      </div>
-
-      <!-- 2. Google Sheets Live Sync -->
-      <div class="rounded-2xl bg-white border border-mint-border p-4 shadow-sm space-y-3">
+      <!-- 1. Google Sheets Sync -->
+      <div class="rounded-2xl bg-white border border-pos-border p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-mint-soft flex items-center justify-center text-mint-primary">
+            <div class="w-8 h-8 rounded-xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary">
               <i data-lucide="cloud" class="w-4 h-4"></i>
             </div>
-            <h2 class="text-sm font-bold text-mint-dark">Google Sheets Live Sync</h2>
+            <div>
+              <h2 class="text-sm font-extrabold text-pos-ink">Google Sheets Sync</h2>
+              <p id="settingsConnStatus" class="text-[11px] font-semibold text-pos-muted">Not connected</p>
+            </div>
           </div>
+
           <!-- Auto-Sync Toggle -->
-          <label class="relative inline-flex items-center cursor-pointer">
+          <label class="relative inline-flex items-center cursor-pointer" title="Auto-Sync">
             <input type="checkbox" id="toggleAutoSync" onchange="handleAutoSyncToggle()" class="sr-only peer" />
-            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-all peer-checked:bg-mint-primary"></div>
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-all peer-checked:bg-pos-primary"></div>
           </label>
         </div>
-
-        <p class="text-xs text-mint-muted leading-relaxed">
-          Paste your Google Apps Script Web App URL to automatically push each sale to your Google Sheet in the background.
-        </p>
 
         <input
           id="appsScriptUrlInput"
           type="url"
           placeholder="https://script.google.com/macros/s/.../exec"
-          onchange="saveAppsScriptUrl()"
-          class="w-full px-3 py-2.5 rounded-xl bg-mint-bg border border-mint-border text-xs font-mono text-mint-dark placeholder-mint-muted/60 focus:outline-none focus:border-mint-primary"
+          class="w-full px-3 py-2.5 rounded-xl bg-pos-bg border border-pos-border text-xs font-mono text-pos-ink placeholder-pos-muted/60 focus:outline-none focus:border-pos-primary"
         />
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="testSheetsConnection()" class="px-3.5 py-2 rounded-xl bg-mint-bg border border-mint-border hover:border-mint-primary/50 text-xs font-semibold text-mint-dark active:scale-95 transition flex items-center gap-1.5">
-            <i data-lucide="wifi" class="w-3.5 h-3.5 text-mint-primary"></i>
-            <span>Test Connection</span>
-          </button>
-          <button onclick="syncPendingScans(true)" class="flex-1 py-2 px-3 rounded-xl bg-mint-soft border border-mint-primary/30 text-mint-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="saveAndSyncCatalog()" class="py-2.5 px-3.5 rounded-xl bg-pos-primary hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm shadow-pos-primary/20">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span id="syncQueueBtnText">Retry Offline Queue (0)</span>
+            <span>Test & Sync Catalog</span>
+          </button>
+
+          <button onclick="retryOfflineQueue(true)" class="py-2.5 px-3.5 rounded-xl bg-pos-soft border border-pos-border text-pos-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+            <span id="syncQueueBtnText">Retry Queue Now (0)</span>
           </button>
         </div>
       </div>
 
-      <!-- 3. Product Catalog (Local Barcode Lookup) -->
-      <div class="rounded-2xl bg-white border border-mint-border p-4 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-mint-soft flex items-center justify-center text-mint-primary">
-              <i data-lucide="tag" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <h2 class="text-sm font-bold text-mint-dark">Product Catalog</h2>
-              <p class="text-[11px] text-mint-muted"><span id="catalogCountLabel">0</span> saved barcode names</p>
-            </div>
+      <!-- 2. Multi-Device Team Setup QR Code -->
+      <div class="rounded-2xl bg-white border border-pos-border p-4 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-pos-ink">Multi-Device Team Setup QR</h2>
+            <p class="text-[11px] text-pos-muted">Connect 4–5 teammates' iPhones in 2 seconds</p>
           </div>
         </div>
 
-        <form onsubmit="addCatalogItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="catBarcodeInput" type="text" required placeholder="Barcode (UPC/EAN)" class="sm:col-span-5 px-3 py-2 rounded-xl bg-mint-bg border border-mint-border text-xs font-mono text-mint-dark placeholder-mint-muted/60 focus:outline-none focus:border-mint-primary" />
-          <input id="catNameInput" type="text" required placeholder="Item Name" class="sm:col-span-5 px-3 py-2 rounded-xl bg-mint-bg border border-mint-border text-xs text-mint-dark placeholder-mint-muted/60 focus:outline-none focus:border-mint-primary" />
-          <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-mint-primary hover:bg-green-700 text-white font-bold text-xs active:scale-95 transition">
-            Add
-          </button>
-        </form>
+        <p class="text-xs text-pos-muted leading-relaxed">
+          Have teammates scan this QR code with their iPhone camera. It automatically saves your Google Sheet URL, turns on Auto-Sync, and loads the live catalog.
+        </p>
 
-        <div id="catalogList" class="max-h-48 overflow-y-auto space-y-1.5 pt-1"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openTeamQrModal()" class="py-2.5 px-3 rounded-xl bg-pos-primary hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm shadow-pos-primary/20">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>Show Team QR</span>
+          </button>
+
+          <button onclick="copyTeamSetupLink()" class="py-2.5 px-3 rounded-xl bg-pos-bg border border-pos-border hover:border-pos-primary/50 text-pos-ink font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i data-lucide="link" class="w-4 h-4 text-pos-primary"></i>
+            <span>Copy Team Link</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. CSV Exports -->
+      <div class="rounded-2xl bg-white border border-pos-border p-4 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </div>
+          <h2 class="text-sm font-extrabold text-pos-ink">Export CSV Backups</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportSalesCSV()" class="py-2.5 px-3 rounded-xl bg-pos-soft border border-pos-border hover:bg-pos-pill text-pos-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Export Sales CSV</span>
+          </button>
+          <button onclick="exportCatalogCSV()" class="py-2.5 px-3 rounded-xl bg-pos-bg border border-pos-border hover:border-pos-primary/50 text-pos-ink font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i data-lucide="package" class="w-4 h-4 text-pos-primary"></i>
+            <span>Export Catalog CSV</span>
+          </button>
+        </div>
       </div>
 
       <!-- 4. Scanner Preferences & Manager PIN -->
-      <div class="rounded-2xl bg-white border border-mint-border p-4 shadow-sm space-y-4">
+      <div class="rounded-2xl bg-white border border-pos-border p-4 shadow-sm space-y-4">
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-mint-soft flex items-center justify-center text-mint-primary">
+          <div class="w-8 h-8 rounded-xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           </div>
-          <h2 class="text-sm font-bold text-mint-dark">Scanner Preferences</h2>
+          <h2 class="text-sm font-extrabold text-pos-ink">Scanner & Security</h2>
         </div>
 
-        <!-- Sound Beep Toggle -->
-        <div class="flex items-center justify-between">
+        <!-- Cooldown Slider (1.0s - 5.0s, default 1.5s) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="cooldownSlider" class="text-xs font-bold text-pos-ink">Anti-Double-Scan Cooldown</label>
+            <span id="cooldownValueLabel" class="font-mono text-xs font-extrabold text-pos-primary bg-pos-pill px-2 py-0.5 rounded-md">1.5s</span>
+          </div>
+          <input
+            id="cooldownSlider"
+            type="range"
+            min="1000"
+            max="5000"
+            step="500"
+            value="1500"
+            oninput="updateCooldownSlider(this.value)"
+            class="w-full h-2 bg-pos-bg rounded-lg cursor-pointer"
+          />
+          <div class="flex justify-between text-[10px] text-pos-muted font-mono mt-1">
+            <span>1.0s</span>
+            <span>3.0s</span>
+            <span>5.0s</span>
+          </div>
+        </div>
+
+        <!-- Sound Toggle -->
+        <div class="flex items-center justify-between pt-3 border-t border-pos-border">
           <div>
-            <span class="block text-xs font-semibold text-mint-dark">POS Checkout Beep</span>
-            <span class="block text-[11px] text-mint-muted">Play crisp audio tone when a barcode scans</span>
+            <span class="block text-xs font-bold text-pos-ink">POS Sound Beep</span>
+            <span class="block text-[11px] text-pos-muted">Synthesized register beep & success chime</span>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
             <input type="checkbox" id="toggleBeepSetting" onchange="toggleSound(this.checked)" class="sr-only peer" />
-            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-all peer-checked:bg-mint-primary"></div>
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-all peer-checked:bg-pos-primary"></div>
           </label>
         </div>
 
-        <!-- Cooldown Speed Selector -->
-        <div class="pt-3 border-t border-mint-border">
-          <label class="block text-xs font-semibold text-mint-dark mb-2">Anti-Double-Scan Cooldown</label>
-          <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-mint-bg border border-mint-border">
-            <button data-cooldown="1000" onclick="setCooldown(1000)" class="cooldown-opt py-2 rounded-lg text-xs font-semibold transition">1.0s</button>
-            <button data-cooldown="1500" onclick="setCooldown(1500)" class="cooldown-opt py-2 rounded-lg text-xs font-semibold transition">1.5s</button>
-            <button data-cooldown="2500" onclick="setCooldown(2500)" class="cooldown-opt py-2 rounded-lg text-xs font-semibold transition">2.5s</button>
-            <button data-cooldown="4000" onclick="setCooldown(4000)" class="cooldown-opt py-2 rounded-lg text-xs font-semibold transition">4.0s</button>
+        <!-- Haptic Toggle -->
+        <div class="flex items-center justify-between pt-3 border-t border-pos-border">
+          <div>
+            <span class="block text-xs font-bold text-pos-ink">Haptic Vibration</span>
+            <span class="block text-[11px] text-pos-muted">Vibrate phone when barcode detected</span>
           </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggleHapticSetting" onchange="toggleHapticSetting(this.checked)" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:shadow-sm after:transition-all peer-checked:bg-pos-primary"></div>
+          </label>
         </div>
 
-        <!-- Change Manager PIN -->
-        <div class="pt-3 border-t border-mint-border space-y-2.5">
+        <!-- Manager PIN -->
+        <div class="pt-3 border-t border-pos-border space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-mint-dark">Manager PIN Protection</span>
-            <span class="px-2 py-0.5 rounded-full bg-mint-soft border border-mint-border text-[10px] font-bold text-mint-primary">Enabled</span>
+            <span class="text-xs font-bold text-pos-ink">Manager PIN Protection</span>
+            <span class="px-2 py-0.5 rounded-full bg-pos-pill text-[10px] font-bold text-pos-primary">Active</span>
           </div>
-          <p id="pinStatusNote" class="text-[11px] text-mint-muted leading-relaxed">
-            Required to delete scans or clear history. Default PIN is <span class="font-mono font-bold text-mint-primary">1234</span>.
+          <p id="pinStatusNote" class="text-[11px] text-pos-muted leading-relaxed">
+            Required to delete sales or clear history. Default PIN is <span class="font-mono font-bold text-pos-primary">1234</span>.
           </p>
-          <button onclick="startChangePinFlow()" class="w-full py-2.5 px-4 rounded-xl bg-mint-bg border border-mint-border hover:border-mint-primary/50 text-mint-dark font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-            <i data-lucide="key-round" class="w-4 h-4 text-mint-primary"></i>
-            <span>Change Manager PIN</span>
+          <button onclick="startChangePinFlow()" class="w-full py-2.5 px-4 rounded-xl bg-pos-bg border border-pos-border hover:border-pos-primary/50 text-pos-ink font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+            <i data-lucide="key-round" class="w-4 h-4 text-pos-primary"></i>
+            <span>Change 4-Digit Manager PIN</span>
           </button>
         </div>
       </div>
-
     </section>
 
   </main>
 
-  <!-- ==================== FIXED BOTTOM NAVIGATION BAR ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-mint-border pt-2 pb-safe px-4">
-    <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
-      <button id="nav-scan" onclick="switchTab('scan')" class="flex flex-col items-center justify-center py-1 rounded-xl text-mint-primary transition active:scale-95">
+  <!-- ==================== 4-TAB FIXED BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-pos-border pt-2 pb-safe px-3">
+    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+      <button id="nav-scan" onclick="switchTab('scan')" class="flex flex-col items-center justify-center py-1 rounded-xl text-pos-primary transition active:scale-95">
         <i data-lucide="scan-barcode" class="w-5 h-5 mb-0.5"></i>
         <span class="text-[11px] font-bold">Scan</span>
       </button>
 
-      <button id="nav-history" onclick="switchTab('history')" class="flex flex-col items-center justify-center py-1 rounded-xl text-mint-muted transition active:scale-95">
+      <button id="nav-count" onclick="switchTab('count')" class="flex flex-col items-center justify-center py-1 rounded-xl text-pos-muted transition active:scale-95">
+        <i data-lucide="clipboard-check" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-semibold">Count</span>
+      </button>
+
+      <button id="nav-history" onclick="switchTab('history')" class="flex flex-col items-center justify-center py-1 rounded-xl text-pos-muted transition active:scale-95">
         <i data-lucide="history" class="w-5 h-5 mb-0.5"></i>
         <span class="text-[11px] font-semibold">History</span>
       </button>
 
-      <button id="nav-settings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center py-1 rounded-xl text-mint-muted transition active:scale-95">
+      <button id="nav-settings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center py-1 rounded-xl text-pos-muted transition active:scale-95">
         <i data-lucide="settings" class="w-5 h-5 mb-0.5"></i>
         <span class="text-[11px] font-semibold">Settings</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== 4-DIGIT MANAGER PIN KEYPAD MODAL ==================== -->
-  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-mint-dark/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-xs rounded-3xl bg-white border border-mint-border p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <div class="w-8"></div>
-        <div class="w-11 h-11 rounded-2xl bg-mint-soft border border-mint-border flex items-center justify-center text-mint-primary">
-          <i data-lucide="lock" class="w-5 h-5"></i>
+  <!-- ==================== INITIAL INVENTORY ITEM MODAL (COUNT TAB) ==================== -->
+  <div id="countModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-pos-border p-5 shadow-2xl">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <span id="countModalBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
+            New Item — First-Time Setup
+          </span>
+          <p id="countModalBarcode" class="font-mono text-sm font-bold text-pos-ink mt-1"></p>
         </div>
-        <button onclick="closePinModal()" aria-label="Close PIN Modal" class="w-8 h-8 rounded-full bg-mint-bg text-mint-muted hover:text-mint-dark flex items-center justify-center">
+        <button onclick="closeCountModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-pos-bg text-pos-muted hover:text-pos-ink flex items-center justify-center shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <h3 id="pinModalTitle" class="text-center text-base font-bold text-mint-dark">Enter Manager PIN</h3>
-      <p id="pinModalSubtitle" class="text-center text-xs text-mint-muted mt-1 mb-4">Required to delete scan</p>
+      <!-- Recognized Item Summary Card (shown only when item already exists) -->
+      <div id="recognizedItemCard" class="hidden rounded-2xl bg-pos-soft border border-pos-border p-3.5 mb-3.5 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 id="recItemName" class="text-base font-extrabold text-pos-ink truncate"></h3>
+            <p id="recItemCategory" class="text-xs font-semibold text-pos-muted"></p>
+          </div>
+          <span id="recItemStock" class="px-2.5 py-1 rounded-xl bg-white border border-pos-border text-xs font-extrabold text-pos-primary shrink-0">
+            Stock: 0
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+          <div class="rounded-xl bg-white border border-pos-border px-2.5 py-1.5">
+            <span class="text-pos-muted block text-[10px] font-semibold">Bought Cost</span>
+            <span id="recItemCost" class="font-mono font-bold text-pos-ink">$0.00</span>
+          </div>
+          <div class="rounded-xl bg-white border border-pos-border px-2.5 py-1.5">
+            <span class="text-pos-muted block text-[10px] font-semibold">Sales Price</span>
+            <span id="recItemPrice" class="font-mono font-bold text-pos-primary">$0.00</span>
+          </div>
+        </div>
+        <button type="button" onclick="toggleEditDetails()" class="text-xs font-bold text-pos-primary hover:underline flex items-center gap-1 pt-1">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+          <span id="editDetailsToggleText">Edit Name / Cost / Price</span>
+        </button>
+      </div>
 
-      <!-- 4-Digit Dots -->
+      <!-- Form -->
+      <form id="countItemForm" onsubmit="submitCountItem(event)" class="space-y-3.5">
+        <!-- Quantity Section (Always visible, top focus for existing items) -->
+        <div id="countQtyBlock" class="rounded-2xl bg-pos-bg border border-pos-border p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="countQtyInput" class="text-xs font-extrabold text-pos-ink uppercase tracking-wider">Quantity Counted</label>
+            <div id="countModeToggleWrap" class="hidden inline-flex p-0.5 rounded-xl bg-white border border-pos-border">
+              <button type="button" id="btnCountModeAdd" onclick="setCountQtyMode('add')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-pos-primary text-white transition">
+                Add (+)
+              </button>
+              <button type="button" id="btnCountModeSet" onclick="setCountQtyMode('set')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pos-muted transition">
+                Set Exact (=)
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustCountQty(-1)" class="w-12 h-12 rounded-xl bg-white border border-pos-border text-pos-ink font-black text-xl flex items-center justify-center active:scale-95 transition shadow-sm">
+              −
+            </button>
+            <input
+              id="countQtyInput"
+              type="number"
+              min="0"
+              step="1"
+              required
+              value="1"
+              class="flex-1 h-12 text-center rounded-xl bg-white border-2 border-pos-primary/40 text-2xl font-black font-mono text-pos-ink focus:outline-none focus:border-pos-primary"
+            />
+            <button type="button" onclick="adjustCountQty(1)" class="w-12 h-12 rounded-xl bg-white border border-pos-border text-pos-primary font-black text-xl flex items-center justify-center active:scale-95 transition shadow-sm">
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Product Details Fields (Always shown for NEW items; collapsible for EXISTING items) -->
+        <div id="countDetailsFields" class="space-y-3">
+          <div>
+            <label for="countNameInput" class="block text-xs font-bold text-pos-ink mb-1">Product Name *</label>
+            <input
+              id="countNameInput"
+              type="text"
+              required
+              placeholder="e.g., Marlboro Red Box"
+              class="w-full px-3 py-2.5 rounded-xl bg-pos-bg border border-pos-border text-sm text-pos-ink focus:outline-none focus:border-pos-primary"
+            />
+          </div>
+
+          <div>
+            <label for="countCategoryInput" class="block text-xs font-bold text-pos-ink mb-1">Category</label>
+            <select
+              id="countCategoryInput"
+              class="w-full px-3 py-2.5 rounded-xl bg-pos-bg border border-pos-border text-sm font-medium text-pos-ink focus:outline-none focus:border-pos-primary"
+            >
+              <option value="Cigarettes">Cigarettes</option>
+              <option value="Cigars">Cigars</option>
+              <option value="Loose Tobacco">Loose Tobacco</option>
+              <option value="Glassware">Glassware</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Vapes">Vapes</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="countCostInput" class="block text-xs font-bold text-pos-ink mb-1">Bought Cost ($)</label>
+              <input
+                id="countCostInput"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="6.50"
+                class="w-full px-3 py-2.5 rounded-xl bg-pos-bg border border-pos-border text-sm font-mono text-pos-ink focus:outline-none focus:border-pos-primary"
+              />
+            </div>
+            <div>
+              <label for="countPriceInput" class="block text-xs font-bold text-pos-ink mb-1">Sales Price ($)</label>
+              <input
+                id="countPriceInput"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="11.99"
+                class="w-full px-3 py-2.5 rounded-xl bg-pos-bg border border-pos-border text-sm font-mono text-pos-ink focus:outline-none focus:border-pos-primary"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="countReorderInput" class="block text-xs font-bold text-pos-ink mb-1">Reorder Alert Level (optional)</label>
+            <input
+              id="countReorderInput"
+              type="number"
+              min="0"
+              step="1"
+              value="5"
+              class="w-full px-3 py-2 rounded-xl bg-pos-bg border border-pos-border text-sm font-mono text-pos-ink focus:outline-none focus:border-pos-primary"
+            />
+          </div>
+        </div>
+
+        <button id="btnSubmitCount" type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-pos-primary hover:bg-green-700 text-white font-extrabold text-sm shadow-md shadow-pos-primary/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Save to Google Sheet</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TEAM SETUP QR MODAL ==================== -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-white border border-pos-border p-6 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-8"></div>
+        <h3 class="text-base font-extrabold text-pos-ink">Team Setup QR</h3>
+        <button onclick="closeQrModal()" aria-label="Close QR Modal" class="w-8 h-8 rounded-full bg-pos-bg text-pos-muted hover:text-pos-ink flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-pos-muted mb-4 leading-relaxed">
+        Scan with any teammate's iPhone camera to automatically connect this Google Sheet and start counting together.
+      </p>
+
+      <div class="inline-flex items-center justify-center p-4 rounded-2xl bg-white border-2 border-pos-border shadow-inner mb-4">
+        <div id="qrCodeContainer"></div>
+      </div>
+
+      <button onclick="copyTeamSetupLink()" class="w-full py-2.5 px-4 rounded-xl bg-pos-soft border border-pos-border text-pos-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <span>Copy Team Link Instead</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 4-DIGIT MANAGER PIN KEYPAD MODAL ==================== -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-white border border-pos-border p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-8"></div>
+        <div class="w-11 h-11 rounded-2xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <button onclick="closePinModal()" aria-label="Close PIN Modal" class="w-8 h-8 rounded-full bg-pos-bg text-pos-muted hover:text-pos-ink flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <h3 id="pinModalTitle" class="text-center text-base font-extrabold text-pos-ink">Enter Manager PIN</h3>
+      <p id="pinModalSubtitle" class="text-center text-xs text-pos-muted mt-1 mb-4">Required to delete scan</p>
+
       <div id="pinDotsContainer" class="flex items-center justify-center gap-4 mb-2">
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-mint-border transition-all"></span>
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-mint-border transition-all"></span>
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-mint-border transition-all"></span>
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-mint-border transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-pos-border transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-pos-border transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-pos-border transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-pos-border transition-all"></span>
       </div>
 
       <p id="pinErrorMsg" class="text-center text-xs font-semibold text-rose-500 h-5 mb-2"></p>
 
-      <!-- Numeric Keypad -->
       <div class="grid grid-cols-3 gap-3 justify-items-center">
-        <button onclick="pressPinDigit('1')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">1</button>
-        <button onclick="pressPinDigit('2')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">2</button>
-        <button onclick="pressPinDigit('3')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">3</button>
+        <button onclick="pressPinDigit('1')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">1</button>
+        <button onclick="pressPinDigit('2')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">2</button>
+        <button onclick="pressPinDigit('3')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">3</button>
 
-        <button onclick="pressPinDigit('4')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">4</button>
-        <button onclick="pressPinDigit('5')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">5</button>
-        <button onclick="pressPinDigit('6')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">6</button>
+        <button onclick="pressPinDigit('4')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">4</button>
+        <button onclick="pressPinDigit('5')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">5</button>
+        <button onclick="pressPinDigit('6')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">6</button>
 
-        <button onclick="pressPinDigit('7')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">7</button>
-        <button onclick="pressPinDigit('8')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">8</button>
-        <button onclick="pressPinDigit('9')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">9</button>
+        <button onclick="pressPinDigit('7')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">7</button>
+        <button onclick="pressPinDigit('8')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">8</button>
+        <button onclick="pressPinDigit('9')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">9</button>
 
-        <button onclick="closePinModal()" class="w-16 h-16 rounded-full text-xs font-semibold text-mint-muted hover:text-mint-dark flex items-center justify-center">Cancel</button>
-        <button onclick="pressPinDigit('0')" class="w-16 h-16 rounded-full bg-mint-bg border border-mint-border text-xl font-bold text-mint-dark active:bg-mint-primary active:text-white transition">0</button>
-        <button onclick="pressPinBackspace()" aria-label="Backspace" class="w-16 h-16 rounded-full bg-mint-soft border border-mint-border text-mint-primary active:bg-mint-pill flex items-center justify-center transition">
+        <button onclick="closePinModal()" class="w-16 h-16 rounded-full text-xs font-semibold text-pos-muted hover:text-pos-ink flex items-center justify-center">Cancel</button>
+        <button onclick="pressPinDigit('0')" class="w-16 h-16 rounded-full bg-pos-bg border border-pos-border text-xl font-bold text-pos-ink active:bg-pos-primary active:text-white transition">0</button>
+        <button onclick="pressPinBackspace()" aria-label="Backspace" class="w-16 h-16 rounded-full bg-pos-soft border border-pos-border text-pos-primary active:bg-pos-pill flex items-center justify-center transition">
           <i data-lucide="delete" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <p id="pinDefaultHint" class="text-center text-[11px] text-mint-muted mt-4">Default PIN: <span class="font-mono font-bold text-mint-primary">1234</span></p>
+      <p id="pinDefaultHint" class="text-center text-[11px] text-pos-muted mt-4">Default PIN: <span class="font-mono font-bold text-pos-primary">1234</span></p>
     </div>
   </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
-    <div class="px-4 py-2.5 rounded-2xl bg-white border border-mint-border shadow-xl flex items-center gap-2 text-xs font-semibold text-mint-dark whitespace-nowrap">
-      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-mint-primary"></i>
+  <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2">
+    <div class="px-4 py-2.5 rounded-2xl bg-pos-ink text-white shadow-xl flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
+      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-pos-bright"></i>
       <span id="toastText">Saved</span>
     </div>
   </div>
 
-  <!-- Hidden offscreen canvases for multi-engine barcode decoding -->
+  <!-- Offscreen Canvases for Multi-Engine Barcode Decoding -->
   <canvas id="fullCanvas" class="hidden"></canvas>
   <canvas id="stripCanvas" class="hidden"></canvas>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. STATE & LOCALSTORAGE PERSISTENCE
+    // 1. ZERO-SAMPLE-DATA STATE & PERSISTENCE
     // =========================================================================
     const STORAGE_KEYS = {
-      SCANS: 'gb_pos_light_scans_v2',
-      SETTINGS: 'gb_pos_light_settings_v2',
-      CATALOG: 'gb_pos_light_catalog_v2'
+      SCANS: 'gb_pos_v4_scans',
+      CATALOG: 'gb_pos_v4_catalog',
+      SETTINGS: 'gb_pos_v4_settings',
+      QUEUE: 'gb_pos_v4_offline_queue',
+      COUNT_SESSION: 'gb_pos_v4_count_session'
     };
 
     const DEFAULT_SETTINGS = {
       pin: '1234',
       pinChanged: false,
       soundEnabled: true,
+      hapticEnabled: true,
       cooldownMs: 1500,
       appsScriptUrl: '',
-      autoSync: false
+      autoSync: false,
+      deviceLabel: ''
     };
 
-    const DEFAULT_CATALOG = {
-      '028200003843': 'Backwoods Honey Bourbon 5pk (Example)',
-      '716165177357': 'RAW Black King Size Papers (Example)',
-      '070330600010': 'BIC Classic Full Size Lighter (Example)'
-    };
-
+    // Completely empty on first load — ZERO sample data
     let scans = loadJSON(STORAGE_KEYS.SCANS, []);
+    let catalog = loadJSON(STORAGE_KEYS.CATALOG, {});
     let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.SETTINGS, {}) };
-    let catalog = loadJSON(STORAGE_KEYS.CATALOG, null);
-    if (!catalog) {
-      catalog = { ...DEFAULT_CATALOG };
-      saveCatalog();
-    }
+    let offlineQueue = loadJSON(STORAGE_KEYS.QUEUE, []);
+    let countSession = loadJSON(STORAGE_KEYS.COUNT_SESSION, []);
 
     let currentTab = 'scan';
-    let historyFilter = 'today';
+    let scanMode = 'sale'; // 'sale' | 'price_check'
+    let historySubTab = 'sales'; // 'sales' | 'catalog'
+    let historyFilter = 'today'; // 'today' | 'all'
     let lastScannedRecord = null;
     let isCooldownActive = false;
     let cooldownTimeout = null;
+    let priceBannerTimer = null;
+
+    // Count Modal State
+    let activeCountBarcode = '';
+    let activeCountIsNew = true;
+    let activeCountMode = 'add'; // 'add' | 'set'
+    let isCountModalOpen = false;
 
     // Camera & Multi-Engine Scanner State
     let mediaStream = null;
     let isCameraRunning = false;
     let selectedDeviceId = '';
     let isZoomed = false;
-    let isMirrored = false;
+    let isTorchOn = false;
     let scanLoopTimer = null;
     let scanTickCount = 0;
     let isDecodingFrame = false;
 
-    // Barcode Engines
     let nativeDetector = null;
     let zxingReader = null;
-
-    // Quagga 2-consecutive-read validator to prevent false 1D noise
     let lastQuaggaRead = { code: '', time: 0 };
 
-    // AudioContext for crisp POS beep
+    // Audio, PIN & Hardware Scanner
     let audioCtx = null;
-
-    // PIN Modal State
     let pinBuffer = '';
     let pinContext = null;
-
-    // USB / Bluetooth Hardware Scanner Buffer
     let hwBuffer = '';
     let hwLastKeyTime = 0;
 
@@ -657,17 +1027,11 @@
       }
     }
 
-    function saveScans() {
-      try { localStorage.setItem(STORAGE_KEYS.SCANS, JSON.stringify(scans)); } catch (e) {}
-    }
-
-    function saveSettings() {
-      try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch (e) {}
-    }
-
-    function saveCatalog() {
-      try { localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog)); } catch (e) {}
-    }
+    function saveScans() { try { localStorage.setItem(STORAGE_KEYS.SCANS, JSON.stringify(scans)); } catch (e) {} }
+    function saveCatalog() { try { localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog)); } catch (e) {} }
+    function saveSettings() { try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch (e) {} }
+    function saveQueue() { try { localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(offlineQueue)); } catch (e) {} }
+    function saveCountSession() { try { localStorage.setItem(STORAGE_KEYS.COUNT_SESSION, JSON.stringify(countSession)); } catch (e) {} }
 
     function getLocalDateKey(isoStr) {
       const d = isoStr ? new Date(isoStr) : new Date();
@@ -682,23 +1046,36 @@
       return new Date(isoStr).toLocaleDateString([], { month: 'short', day: 'numeric' });
     }
 
-    function generateId() {
-      return 'sc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-    }
-
-    function lookupProductName(barcode) {
-      return catalog[barcode] || '';
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    // Toast notification (zero alert() usage)
+    function parseNum(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const num = typeof val === 'number' ? val : parseFloat(String(val).replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function formatMoney(val, fallback = 'No price') {
+      const num = parseNum(val);
+      return num === null ? fallback : `$${num.toFixed(2)}`;
+    }
+
+    function lookupCatalog(barcode) {
+      return catalog[String(barcode || '').trim()] || null;
+    }
+
+    // =========================================================================
+    // 2. TOAST NOTIFICATIONS (NO alert() OR confirm())
+    // =========================================================================
     let toastTimer = null;
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
@@ -707,32 +1084,26 @@
 
       textEl.textContent = message;
       let iconName = 'check-circle-2';
-      let colorClass = 'text-mint-primary';
-
-      if (type === 'error') {
-        iconName = 'alert-circle';
-        colorClass = 'text-rose-500';
-      } else if (type === 'info') {
-        iconName = 'info';
-        colorClass = 'text-emerald-600';
-      }
+      let colorClass = 'text-pos-bright';
+      if (type === 'error') { iconName = 'alert-circle'; colorClass = 'text-rose-400'; }
+      else if (type === 'info') { iconName = 'info'; colorClass = 'text-emerald-300'; }
 
       iconEl.setAttribute('data-lucide', iconName);
       iconEl.className = `w-4 h-4 ${colorClass}`;
       lucide.createIcons();
 
-      container.classList.remove('opacity-0', '-translate-y-2');
+      container.classList.remove('opacity-0', 'translate-y-2');
       container.classList.add('opacity-100', 'translate-y-0');
 
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         container.classList.remove('opacity-100', 'translate-y-0');
-        container.classList.add('opacity-0', '-translate-y-2');
-      }, 2200);
+        container.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
     }
 
     // =========================================================================
-    // 2. AUDIO BEEP & HAPTICS
+    // 3. AUDIO BEEPS & HAPTICS
     // =========================================================================
     function unlockAudio() {
       try {
@@ -744,49 +1115,271 @@
       } catch (e) {}
     }
 
-    function playPosBeep() {
+    function playPosBeep(kind = 'known') {
       if (!settings.soundEnabled) return;
       try {
         unlockAudio();
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(1760, now);
-        osc.frequency.exponentialRampToValueAtTime(2093, now + 0.06);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.2, now + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.12);
+        if (kind === 'known') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1760, now);
+          osc.frequency.exponentialRampToValueAtTime(2093, now + 0.06);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (kind === 'chime') {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+            gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.07 + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.13);
+          });
+        } else {
+          // Unknown item double-chirp
+          [0, 0.12].forEach((offset, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(idx === 0 ? 740 : 587, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.2, now + offset + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.1);
+          });
+        }
       } catch (e) {}
     }
 
     function triggerHaptic() {
-      try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+      if (!settings.hapticEnabled) return;
+      try { if (navigator.vibrate) navigator.vibrate(45); } catch (e) {}
     }
 
     function toggleSound(checked) {
       unlockAudio();
       settings.soundEnabled = !!checked;
       saveSettings();
-      if (settings.soundEnabled) playPosBeep();
+      if (settings.soundEnabled) playPosBeep('known');
+    }
+
+    function toggleHapticSetting(checked) {
+      settings.hapticEnabled = !!checked;
+      saveSettings();
+      if (settings.hapticEnabled) triggerHaptic();
     }
 
     document.addEventListener('touchstart', unlockAudio, { once: true });
     document.addEventListener('click', unlockAudio, { once: true });
 
     // =========================================================================
-    // 3. INITIALIZE MULTI-ENGINE DECODERS (Native + ZXing + Quagga2)
+    // 4. GOOGLE APPS SCRIPT API (STRICT CORS-SAFE PROTOCOL)
+    // =========================================================================
+    async function postToAppsScript(payload) {
+      const url = (settings.appsScriptUrl || '').trim();
+      if (!url) throw new Error('No Apps Script URL configured');
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (e) { return { status: 'ok' }; }
+    }
+
+    async function refreshCatalogFromSheet(showFeedback = false) {
+      const url = (settings.appsScriptUrl || '').trim();
+      if (!url) {
+        if (showFeedback) showToast('Add your Google Sheet /exec URL in Settings first', 'info');
+        return false;
+      }
+
+      const icons = ['scanRefreshIcon', 'countRefreshIcon', 'catalogRefreshIcon']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+      icons.forEach(el => el.classList.add('animate-spin'));
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=catalog`, { redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data && data.status === 'ok' && Array.isArray(data.items)) {
+          const nextCatalog = {};
+          data.items.forEach(it => {
+            if (!it || !it.barcode) return;
+            const code = String(it.barcode).trim();
+            if (!code) return;
+            nextCatalog[code] = {
+              barcode: code,
+              name: String(it.name || '').trim() || 'Unnamed Item',
+              category: String(it.category || '').trim() || 'General',
+              startingStock: parseNum(it.startingStock) ?? 0,
+              currentStock: parseNum(it.currentStock) ?? 0,
+              reorderLevel: parseNum(it.reorderLevel) ?? 5,
+              unitCost: parseNum(it.unitCost),
+              retailPrice: parseNum(it.retailPrice)
+            };
+          });
+
+          catalog = nextCatalog;
+          saveCatalog();
+          updateAllUI();
+
+          if (showFeedback) showToast(`Synced ${Object.keys(catalog).length} items from Sheet`);
+          return true;
+        }
+        throw new Error('Unexpected catalog response');
+      } catch (err) {
+        if (showFeedback) showToast('Could not sync catalog. Check /exec URL.', 'error');
+        return false;
+      } finally {
+        icons.forEach(el => el.classList.remove('animate-spin'));
+      }
+    }
+
+    async function retryOfflineQueue(showFeedback = false) {
+      if (!settings.appsScriptUrl) {
+        if (showFeedback) showToast('Configure your /exec URL first', 'error');
+        return;
+      }
+      if (!offlineQueue.length) {
+        if (showFeedback) showToast('Offline queue is empty', 'info');
+        return;
+      }
+
+      if (showFeedback) showToast(`Syncing ${offlineQueue.length} queued item(s)...`, 'info');
+      try {
+        await postToAppsScript({ action: 'batch', entries: offlineQueue });
+
+        // Mark matching local sales as synced
+        const syncedSaleIds = new Set(offlineQueue.filter(e => e._localSaleId).map(e => e._localSaleId));
+        scans.forEach(s => {
+          if (syncedSaleIds.has(s.id)) s.syncStatus = 'synced';
+        });
+        saveScans();
+
+        offlineQueue = [];
+        saveQueue();
+        updateAllUI();
+        if (showFeedback) showToast('Offline queue synced!');
+        refreshCatalogFromSheet(false);
+      } catch (err) {
+        if (showFeedback) showToast('Sync failed — still queued offline', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 5. MULTI-DEVICE TEAM SETUP QR (?script=...)
+    // =========================================================================
+    function checkUrlScriptParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const scriptUrl = params.get('script');
+        if (!scriptUrl) return false;
+
+        const trimmed = scriptUrl.trim();
+        if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+          settings.appsScriptUrl = trimmed;
+          settings.autoSync = true;
+          saveSettings();
+
+          // Strip query param immediately
+          const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
+          window.history.replaceState({}, document.title, cleanUrl);
+          showToast('Connected to Team Google Sheet!');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function buildTeamSetupLink() {
+      const url = (document.getElementById('appsScriptUrlInput').value || settings.appsScriptUrl || '').trim();
+      if (!url) return null;
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?script=${encodeURIComponent(url)}`;
+    }
+
+    function openTeamQrModal() {
+      const link = buildTeamSetupLink();
+      if (!link) {
+        showToast('Paste & save your /exec URL first', 'error');
+        return;
+      }
+      const container = document.getElementById('qrCodeContainer');
+      container.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(container, {
+          text: link,
+          width: 200,
+          height: 200,
+          colorDark: '#0F172A',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        container.innerHTML = `<p class="text-xs text-pos-muted p-4">QR library unavailable — copy link below.</p>`;
+      }
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.add('hidden');
+    }
+
+    function copyTeamSetupLink() {
+      const link = buildTeamSetupLink();
+      if (!link) {
+        showToast('Paste & save your /exec URL first', 'error');
+        return;
+      }
+      copyTextToClipboard(link, 'Team setup link copied!');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Could not copy text', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 6. MULTI-ENGINE BARCODE SCANNER & CLEAN CAMERA TEARDOWN
     // =========================================================================
     function initDecoders() {
-      // 1. Native BarcodeDetector (Chrome, Edge, Android, newer Safari)
       if ('BarcodeDetector' in window) {
         try {
           nativeDetector = new window.BarcodeDetector({
@@ -797,11 +1390,10 @@
         }
       }
 
-      // 2. ZXing BrowserMultiFormatReader with TRY_HARDER
       if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
         try {
           const hints = new Map();
-          const formats = [
+          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
             ZXing.BarcodeFormat.UPC_A,
             ZXing.BarcodeFormat.UPC_E,
             ZXing.BarcodeFormat.EAN_13,
@@ -811,8 +1403,7 @@
             ZXing.BarcodeFormat.ITF,
             ZXing.BarcodeFormat.CODABAR,
             ZXing.BarcodeFormat.QR_CODE
-          ];
-          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+          ]);
           hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
           zxingReader = new ZXing.BrowserMultiFormatReader(hints);
         } catch (e) {
@@ -821,9 +1412,22 @@
       }
     }
 
-    // =========================================================================
-    // 4. CAMERA MANAGEMENT (getUserMedia, Switcher, Zoom, Mirror)
-    // =========================================================================
+    function mountCameraToTab(tab) {
+      const card = document.getElementById('sharedCameraCard');
+      const hint = document.getElementById('viewfinderHintText');
+      if (tab === 'scan') {
+        document.getElementById('scanCameraSlot').appendChild(card);
+        card.classList.remove('hidden');
+        if (hint) hint.textContent = scanMode === 'sale' ? 'Scan barcode to log sale' : 'Scan barcode to check price';
+      } else if (tab === 'count') {
+        document.getElementById('countCameraSlot').appendChild(card);
+        card.classList.remove('hidden');
+        if (hint) hint.textContent = 'Scan barcode to add or count inventory';
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
     async function populateCameraList() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
       try {
@@ -842,46 +1446,51 @@
 
     async function startCamera() {
       unlockAudio();
+      if (currentTab !== 'scan' && currentTab !== 'count') {
+        switchTab('scan');
+      }
       if (isCameraRunning) await stopCamera();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showCameraError('Camera API unavailable. Make sure you are on HTTPS or localhost, or use Scan Photo / Manual Entry.');
+        showCameraError('Camera unavailable. Open over HTTPS, or use Photo Scan / USB scanner.');
         return;
       }
 
       document.getElementById('cameraStatusTitle').textContent = 'Starting Camera...';
-      document.getElementById('cameraStatusDesc').textContent = 'Requesting HD camera feed...';
+      document.getElementById('cameraStatusDesc').textContent = 'Connecting to HD video feed...';
 
       const videoConstraints = {
         width: { ideal: 1280 },
         height: { ideal: 720 },
         focusMode: { ideal: 'continuous' }
       };
-
-      if (selectedDeviceId) {
-        videoConstraints.deviceId = { exact: selectedDeviceId };
-      } else {
-        videoConstraints.facingMode = { ideal: 'environment' };
-      }
+      if (selectedDeviceId) videoConstraints.deviceId = { exact: selectedDeviceId };
+      else videoConstraints.facingMode = { ideal: 'environment' };
 
       try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: videoConstraints,
-          audio: false
-        });
-
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
         const video = document.getElementById('cameraVideo');
         video.srcObject = mediaStream;
         await video.play();
 
         isCameraRunning = true;
+        isTorchOn = false;
+
         const activeTrack = mediaStream.getVideoTracks()[0];
         if (activeTrack && activeTrack.getSettings && activeTrack.getSettings().deviceId) {
           selectedDeviceId = activeTrack.getSettings().deviceId;
         }
 
+        const torchBtn = document.getElementById('btnTorchToggle');
+        let supportsTorch = false;
+        if (activeTrack && activeTrack.getCapabilities) {
+          const caps = activeTrack.getCapabilities();
+          if (caps && caps.torch) supportsTorch = true;
+        }
+        torchBtn.classList.toggle('hidden', !supportsTorch);
+
         await populateCameraList();
-        applyZoomAndMirror();
+        applyZoom();
 
         document.getElementById('cameraPlaceholder').classList.add('hidden');
         document.getElementById('scannerOverlay').classList.remove('hidden');
@@ -889,7 +1498,7 @@
         startScanLoop();
       } catch (err) {
         isCameraRunning = false;
-        showCameraError('Camera permission denied or unavailable. Try Scan Photo, USB scanner, or Manual Entry.');
+        showCameraError('Camera permission denied or unavailable. Try Photo Scan or Manual Entry.');
         updateHeaderCameraUI();
       }
     }
@@ -898,6 +1507,7 @@
       clearInterval(scanLoopTimer);
       scanLoopTimer = null;
       isDecodingFrame = false;
+      isTorchOn = false;
 
       if (mediaStream) {
         mediaStream.getTracks().forEach(t => t.stop());
@@ -908,11 +1518,12 @@
       video.srcObject = null;
       isCameraRunning = false;
 
+      document.getElementById('btnTorchToggle').classList.add('hidden');
       document.getElementById('scannerOverlay').classList.add('hidden');
       document.getElementById('cameraPlaceholder').classList.remove('hidden');
       document.getElementById('cameraStatusTitle').textContent = 'Camera Off';
       document.getElementById('cameraStatusDesc').innerHTML =
-        'Tap <span class="text-mint-primary font-semibold">Start Camera</span> to resume instant barcode scanning.';
+        'Tap <span class="text-pos-primary font-semibold">Start Camera</span> to resume instant scanning.';
       updateHeaderCameraUI();
     }
 
@@ -931,30 +1542,28 @@
       document.getElementById('zoomBtnText').textContent = isZoomed ? '2x' : '1x';
       document.getElementById('zoomIndicatorPill').classList.toggle('hidden', !isZoomed);
       const btn = document.getElementById('btnZoomToggle');
-      if (isZoomed) {
-        btn.classList.add('bg-mint-soft', 'border-mint-primary');
-      } else {
-        btn.classList.remove('bg-mint-soft', 'border-mint-primary');
-      }
-      applyZoomAndMirror();
+      btn.classList.toggle('bg-pos-soft', isZoomed);
+      btn.classList.toggle('border-pos-primary', isZoomed);
+      applyZoom();
     }
 
-    function toggleMirror() {
-      isMirrored = !isMirrored;
-      const btn = document.getElementById('btnMirrorToggle');
-      if (isMirrored) {
-        btn.classList.add('bg-mint-soft', 'border-mint-primary', 'text-mint-primary');
-      } else {
-        btn.classList.remove('bg-mint-soft', 'border-mint-primary', 'text-mint-primary');
+    async function toggleTorch() {
+      if (!mediaStream) return;
+      try {
+        const track = mediaStream.getVideoTracks()[0];
+        isTorchOn = !isTorchOn;
+        await track.applyConstraints({ advanced: [{ torch: isTorchOn }] });
+        const btn = document.getElementById('btnTorchToggle');
+        btn.classList.toggle('bg-amber-100', isTorchOn);
+        btn.classList.toggle('text-amber-700', isTorchOn);
+      } catch (e) {
+        isTorchOn = false;
       }
-      applyZoomAndMirror();
     }
 
-    function applyZoomAndMirror() {
+    function applyZoom() {
       const video = document.getElementById('cameraVideo');
       let usedHardwareZoom = false;
-
-      // Try native hardware zoom first if track supports it
       if (mediaStream) {
         try {
           const track = mediaStream.getVideoTracks()[0];
@@ -966,11 +1575,7 @@
           }
         } catch (e) {}
       }
-
-      // Apply CSS visual scale/mirror so user sees zoom even on desktop webcams
-      const scaleX = (isMirrored ? -1 : 1) * (!usedHardwareZoom && isZoomed ? 1.8 : 1);
-      const scaleY = !usedHardwareZoom && isZoomed ? 1.8 : 1;
-      video.style.transform = `scale(${scaleX}, ${scaleY})`;
+      video.style.transform = `scale(${!usedHardwareZoom && isZoomed ? 1.8 : 1})`;
     }
 
     function showCameraError(msg) {
@@ -986,29 +1591,26 @@
       const text = document.getElementById('headerCamText');
 
       if (isCameraRunning) {
-        btn.className = 'px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition';
         icon.setAttribute('data-lucide', 'camera-off');
         text.textContent = 'Stop';
       } else {
-        btn.className = 'px-3 py-1.5 rounded-xl bg-mint-primary hover:bg-green-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-mint-primary/20 active:scale-95 transition';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-pos-primary hover:bg-green-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-pos-primary/20 active:scale-95 transition';
         icon.setAttribute('data-lucide', 'camera');
         text.textContent = 'Start';
       }
       lucide.createIcons();
     }
 
-    // =========================================================================
-    // 5. CONTINUOUS MULTI-ENGINE SCAN LOOP (~8-10 checks/sec)
-    // =========================================================================
     function startScanLoop() {
       clearInterval(scanLoopTimer);
       scanTickCount = 0;
 
-      const engineLabel = nativeDetector ? 'Live • Native + Multi-Engine' : 'Live • Quagga + ZXing';
-      document.getElementById('activeEnginePill').textContent = engineLabel;
+      document.getElementById('activeEnginePill').textContent =
+        nativeDetector ? 'Live • Native + Multi-Engine' : 'Live • Quagga + ZXing';
 
       scanLoopTimer = setInterval(async () => {
-        if (!isCameraRunning || isCooldownActive || isDecodingFrame) return;
+        if (!isCameraRunning || isCooldownActive || isDecodingFrame || isCountModalOpen) return;
 
         const video = document.getElementById('cameraVideo');
         if (!video || video.readyState < 2 || !video.videoWidth) return;
@@ -1019,53 +1621,45 @@
         try {
           const vw = video.videoWidth;
           const vh = video.videoHeight;
-
-          // If digital 2x zoom is active, crop center 55% of frame for sharper barcode pixels
           const cropScale = isZoomed ? 0.55 : 1.0;
           const srcW = Math.floor(vw * cropScale);
           const srcH = Math.floor(vh * cropScale);
           const srcX = Math.floor((vw - srcW) / 2);
           const srcY = Math.floor((vh - srcH) / 2);
 
-          // Draw full/zoomed frame
           const fullCanvas = document.getElementById('fullCanvas');
           fullCanvas.width = Math.min(srcW, 960);
           fullCanvas.height = Math.round((fullCanvas.width / srcW) * srcH);
-          const fullCtx = fullCanvas.getContext('2d', { willReadFrequently: true });
-          fullCtx.drawImage(video, srcX, srcY, srcW, srcH, 0, 0, fullCanvas.width, fullCanvas.height);
+          fullCanvas.getContext('2d', { willReadFrequently: true }).drawImage(video, srcX, srcY, srcW, srcH, 0, 0, fullCanvas.width, fullCanvas.height);
 
-          // Draw wide horizontal center strip (ideal for 1D retail UPC/EAN barcodes)
           const stripCanvas = document.getElementById('stripCanvas');
           const stripH = Math.floor(fullCanvas.height * 0.45);
           const stripY = Math.floor((fullCanvas.height - stripH) / 2);
           stripCanvas.width = fullCanvas.width;
           stripCanvas.height = stripH;
-          const stripCtx = stripCanvas.getContext('2d', { willReadFrequently: true });
-          stripCtx.drawImage(fullCanvas, 0, stripY, fullCanvas.width, stripH, 0, 0, stripCanvas.width, stripH);
+          stripCanvas.getContext('2d', { willReadFrequently: true }).drawImage(fullCanvas, 0, stripY, fullCanvas.width, stripH, 0, 0, stripCanvas.width, stripH);
 
-          // ENGINE 1: Native BarcodeDetector (fastest & most accurate when supported)
+          // 1. Native BarcodeDetector
           if (nativeDetector) {
             try {
               let results = await nativeDetector.detect(stripCanvas);
-              if (!results || !results.length) {
-                results = await nativeDetector.detect(fullCanvas);
-              }
+              if (!results || !results.length) results = await nativeDetector.detect(fullCanvas);
               if (results && results.length && results[0].rawValue) {
-                handleDetectedBarcode(results[0].rawValue);
+                routeDetectedBarcode(results[0].rawValue);
                 isDecodingFrame = false;
                 return;
               }
             } catch (e) {}
           }
 
-          // ENGINE 2: Quagga2 on wide horizontal strip (every even tick, requires 2 matching reads within 800ms)
+          // 2. Quagga2 on wide horizontal strip (2 consecutive reads within 800ms)
           if (window.Quagga && scanTickCount % 2 === 0) {
             const qCode = await decodeWithQuagga(stripCanvas);
             if (qCode) {
               const now = Date.now();
               if (lastQuaggaRead.code === qCode && (now - lastQuaggaRead.time) <= 800) {
                 lastQuaggaRead = { code: '', time: 0 };
-                handleDetectedBarcode(qCode);
+                routeDetectedBarcode(qCode);
                 isDecodingFrame = false;
                 return;
               } else {
@@ -1074,18 +1668,16 @@
             }
           }
 
-          // ENGINE 3: ZXing on full/strip canvas (every odd tick — great for QR & tricky 1D)
+          // 3. ZXing fallback
           if (zxingReader && scanTickCount % 2 === 1) {
             const zCode = await decodeWithZXing(fullCanvas);
             if (zCode) {
-              handleDetectedBarcode(zCode);
+              routeDetectedBarcode(zCode);
               isDecodingFrame = false;
               return;
             }
           }
-        } catch (e) {
-          // Keep loop resilient
-        }
+        } catch (e) {}
 
         isDecodingFrame = false;
       }, 120);
@@ -1094,111 +1686,66 @@
     function decodeWithQuagga(canvas) {
       return new Promise((resolve) => {
         try {
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
           window.Quagga.decodeSingle({
-            src: dataUrl,
+            src: canvas.toDataURL('image/jpeg', 0.85),
             numOfWorkers: 0,
             locate: true,
             inputStream: { size: 800 },
             locator: { patchSize: 'medium', halfSample: false },
             decoder: {
-              readers: [
-                'upc_reader',
-                'upc_e_reader',
-                'ean_reader',
-                'ean_8_reader',
-                'code_128_reader',
-                'code_39_reader',
-                'i2of5_reader',
-                'codabar_reader'
-              ]
+              readers: ['upc_reader', 'upc_e_reader', 'ean_reader', 'ean_8_reader', 'code_128_reader', 'code_39_reader', 'i2of5_reader', 'codabar_reader']
             }
           }, (result) => {
-            if (result && result.codeResult && result.codeResult.code) {
-              resolve(result.codeResult.code);
-            } else {
-              resolve(null);
-            }
+            resolve(result && result.codeResult && result.codeResult.code ? result.codeResult.code : null);
           });
-        } catch (e) {
-          resolve(null);
-        }
+        } catch (e) { resolve(null); }
       });
     }
 
     async function decodeWithZXing(canvas) {
       try {
-        const dataUrl = canvas.toDataURL('image/png');
-        const res = await zxingReader.decodeFromImageUrl(dataUrl);
+        const res = await zxingReader.decodeFromImageUrl(canvas.toDataURL('image/png'));
         return res && res.getText ? res.getText() : null;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
-    // =========================================================================
-    // 6. SCAN PHOTO FALLBACK (BarcodeDetector + ZXing + Quagga)
-    // =========================================================================
     async function handlePhotoUpload(event) {
       const file = event.target.files && event.target.files[0];
       event.target.value = '';
       if (!file) return;
 
       showToast('Scanning photo...', 'info');
-
       try {
         const img = new Image();
         const url = URL.createObjectURL(file);
-        await new Promise((res, rej) => {
-          img.onload = res;
-          img.onerror = rej;
-          img.src = url;
-        });
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
 
         const canvas = document.getElementById('fullCanvas');
-        const maxDim = 1280;
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
 
         let foundCode = null;
-
-        // 1. Native BarcodeDetector
         if (nativeDetector) {
           try {
             const res = await nativeDetector.detect(canvas);
             if (res && res.length && res[0].rawValue) foundCode = res[0].rawValue;
           } catch (e) {}
         }
+        if (!foundCode && zxingReader) foundCode = await decodeWithZXing(canvas);
+        if (!foundCode && window.Quagga) foundCode = await decodeWithQuagga(canvas);
 
-        // 2. ZXing
-        if (!foundCode && zxingReader) {
-          foundCode = await decodeWithZXing(canvas);
-        }
-
-        // 3. Quagga2
-        if (!foundCode && window.Quagga) {
-          foundCode = await decodeWithQuagga(canvas);
-        }
-
-        if (foundCode) {
-          handleDetectedBarcode(foundCode, true);
-        } else {
-          showToast('No barcode found in photo. Try closer & brighter.', 'error');
-        }
+        if (foundCode) routeDetectedBarcode(foundCode, true);
+        else showToast('No barcode found in photo', 'error');
       } catch (e) {
         showToast('Could not read photo', 'error');
       }
     }
 
-    // =========================================================================
-    // 7. USB / BLUETOOTH HARDWARE BARCODE SCANNER LISTENER
-    // =========================================================================
+    // USB / Bluetooth Hardware Barcode Scanner Listener
     document.addEventListener('keydown', (e) => {
-      // If PIN modal is open, handle PIN keyboard digits
       if (!document.getElementById('pinModal').classList.contains('hidden')) {
         if (e.key >= '0' && e.key <= '9') pressPinDigit(e.key);
         else if (e.key === 'Backspace') pressPinBackspace();
@@ -1206,15 +1753,12 @@
         return;
       }
 
-      // Only capture hardware scanner on Scan tab when not focused in an input/textarea/select
-      if (currentTab !== 'scan') return;
+      if (isCountModalOpen || (currentTab !== 'scan' && currentTab !== 'count')) return;
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       const now = Date.now();
-      if (now - hwLastKeyTime > 80) {
-        hwBuffer = '';
-      }
+      if (now - hwLastKeyTime > 80) hwBuffer = '';
       hwLastKeyTime = now;
 
       if (e.key === 'Enter') {
@@ -1222,7 +1766,7 @@
           e.preventDefault();
           const code = hwBuffer.trim();
           hwBuffer = '';
-          handleDetectedBarcode(code, true);
+          routeDetectedBarcode(code, true);
         }
         hwBuffer = '';
       } else if (e.key.length === 1) {
@@ -1230,16 +1774,129 @@
       }
     });
 
-    // =========================================================================
-    // 8. LOGGING SALES, COOLDOWN & INSTANT FEEDBACK
-    // =========================================================================
-    function handleDetectedBarcode(rawCode, bypassCooldown = false) {
-      if (isCooldownActive && !bypassCooldown) return;
+    function routeDetectedBarcode(rawCode, bypassCooldown = false) {
       const cleanCode = String(rawCode || '').trim();
       if (!cleanCode) return;
 
-      logSale(cleanCode, 1);
+      if (currentTab === 'count') {
+        triggerViewfinderFlash();
+        playPosBeep('known');
+        triggerHaptic();
+        openCountModal(cleanCode);
+      } else {
+        handleSaleTabBarcode(cleanCode, bypassCooldown);
+      }
+    }
+
+    // =========================================================================
+    // 7. SCAN TAB: LOG SALE & PRICE CHECK
+    // =========================================================================
+    function setScanMode(mode) {
+      scanMode = mode;
+      const saleBtn = document.getElementById('modeLogSaleBtn');
+      const priceBtn = document.getElementById('modePriceCheckBtn');
+      const notice = document.getElementById('priceCheckNotice');
+
+      if (mode === 'sale') {
+        saleBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pos-primary text-white transition flex items-center gap-1.5';
+        priceBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-pos-muted hover:text-pos-ink transition flex items-center gap-1.5';
+        notice.classList.add('hidden');
+      } else {
+        saleBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-pos-muted hover:text-pos-ink transition flex items-center gap-1.5';
+        priceBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white transition flex items-center gap-1.5';
+        notice.classList.remove('hidden');
+      }
+      mountCameraToTab(currentTab);
+    }
+
+    function handleSaleTabBarcode(cleanCode, bypassCooldown = false) {
+      if (isCooldownActive && !bypassCooldown) return;
+
+      const item = lookupCatalog(cleanCode);
+      const isKnown = !!item;
+
+      triggerViewfinderFlash();
+      playPosBeep(isKnown ? 'known' : 'unknown');
+      triggerHaptic();
+
+      if (scanMode === 'price_check') {
+        showPriceBanner({
+          mode: isKnown ? 'price_check' : 'unknown',
+          barcode: cleanCode,
+          name: item ? item.name : 'Unlisted Item — Add in Count Tab',
+          price: item ? item.retailPrice : null,
+          category: item ? item.category : 'Unlisted',
+          stock: item ? item.currentStock : null
+        });
+
+        lastScannedRecord = {
+          id: null,
+          isPriceCheck: true,
+          timestamp: new Date().toISOString(),
+          barcode: cleanCode,
+          itemName: item ? item.name : 'Unlisted Item — Add in Count Tab',
+          category: item ? item.category : '',
+          unitPrice: item ? item.retailPrice : null,
+          qty: 1
+        };
+        updateLastScannedCard();
+      } else {
+        const record = logSale(cleanCode, 1);
+        showPriceBanner({
+          mode: isKnown ? 'sale' : 'unknown',
+          barcode: cleanCode,
+          name: item ? item.name : 'Unlisted Item — Add in Count Tab',
+          price: item ? item.retailPrice : null,
+          category: item ? item.category : 'Unlisted',
+          stock: item ? item.currentStock : null
+        });
+        lastScannedRecord = record;
+        updateLastScannedCard();
+      }
+
       if (!bypassCooldown) startCooldown();
+    }
+
+    function showPriceBanner({ mode, barcode, name, price, category, stock }) {
+      const banner = document.getElementById('pricePopupBanner');
+      const badge = document.getElementById('popupModeBadge');
+      const catStock = document.getElementById('popupCategoryStock');
+      const nameEl = document.getElementById('popupProductName');
+      const codeEl = document.getElementById('popupBarcodeSub');
+      const priceEl = document.getElementById('popupPriceValue');
+
+      if (mode === 'sale') {
+        banner.className = 'banner-visible fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md cursor-pointer rounded-3xl bg-white border-2 border-pos-primary shadow-2xl shadow-emerald-950/15 p-4';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-pos-pill text-pos-primary';
+        badge.textContent = 'SALE LOGGED';
+        priceEl.className = 'text-4xl font-black text-pos-primary tracking-tight leading-none font-mono';
+      } else if (mode === 'price_check') {
+        banner.className = 'banner-visible fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md cursor-pointer rounded-3xl bg-white border-2 border-teal-500 shadow-2xl shadow-teal-950/15 p-4';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800';
+        badge.textContent = 'PRICE CHECK';
+        priceEl.className = 'text-4xl font-black text-teal-600 tracking-tight leading-none font-mono';
+      } else {
+        banner.className = 'banner-visible fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md cursor-pointer rounded-3xl bg-white border-2 border-amber-400 shadow-2xl shadow-amber-950/15 p-4';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800';
+        badge.textContent = 'UNLISTED ITEM';
+        priceEl.className = 'text-lg font-extrabold text-amber-600 tracking-tight leading-tight';
+      }
+
+      nameEl.textContent = name;
+      codeEl.textContent = barcode;
+      priceEl.textContent = formatMoney(price, 'No price');
+      const stockText = stock !== null && stock !== undefined ? `${stock} in stock` : 'Stock N/A';
+      catStock.textContent = `${category || 'General'} • ${stockText}`;
+
+      clearTimeout(priceBannerTimer);
+      priceBannerTimer = setTimeout(dismissPriceBanner, 3500);
+    }
+
+    function dismissPriceBanner() {
+      const banner = document.getElementById('pricePopupBanner');
+      banner.classList.remove('banner-visible');
+      banner.classList.add('banner-hidden');
+      clearTimeout(priceBannerTimer);
     }
 
     function startCooldown() {
@@ -1250,41 +1907,8 @@
       void bar.offsetWidth;
       bar.style.transition = `width ${settings.cooldownMs}ms linear`;
       bar.style.width = '0%';
-
       clearTimeout(cooldownTimeout);
-      cooldownTimeout = setTimeout(() => {
-        isCooldownActive = false;
-      }, settings.cooldownMs);
-    }
-
-    function logSale(barcode, qty = 1) {
-      const nowIso = new Date().toISOString();
-      const record = {
-        id: generateId(),
-        timestamp: nowIso,
-        dateKey: getLocalDateKey(nowIso),
-        barcode: barcode,
-        itemName: lookupProductName(barcode),
-        qty: qty,
-        syncStatus: settings.autoSync && settings.appsScriptUrl ? 'pending' : 'local'
-      };
-
-      scans.unshift(record);
-      saveScans();
-      lastScannedRecord = record;
-
-      // Instant sensory feedback (no confirmation popup)
-      triggerViewfinderFlash();
-      playPosBeep();
-      triggerHaptic();
-
-      updateLastScannedCard();
-      updateHeaderAndStats();
-      if (currentTab === 'history') renderHistory();
-
-      if (settings.autoSync && settings.appsScriptUrl) {
-        postScanToSheets(record);
-      }
+      cooldownTimeout = setTimeout(() => { isCooldownActive = false; }, settings.cooldownMs);
     }
 
     function triggerViewfinderFlash() {
@@ -1294,79 +1918,449 @@
       frame.classList.add('scan-flash-active');
     }
 
+    function logSale(barcode, qty = 1) {
+      const item = lookupCatalog(barcode);
+      const nowIso = new Date().toISOString();
+
+      // Optimistically decrement local stock if item is known
+      if (item && typeof item.currentStock === 'number') {
+        item.currentStock = Math.max(0, item.currentStock - qty);
+        saveCatalog();
+      }
+
+      const record = {
+        id: generateId('sale'),
+        timestamp: nowIso,
+        dateKey: getLocalDateKey(nowIso),
+        barcode: barcode,
+        itemName: item ? item.name : 'Unlisted Item',
+        category: item ? item.category : '',
+        unitPrice: item ? item.retailPrice : null,
+        qty: qty,
+        syncStatus: settings.autoSync && settings.appsScriptUrl ? 'pending' : 'local'
+      };
+
+      scans.unshift(record);
+      saveScans();
+      updateAllUI();
+
+      if (settings.autoSync && settings.appsScriptUrl) {
+        sendSaleToSheet(record, qty);
+      }
+      return record;
+    }
+
+    async function sendSaleToSheet(record, qtyToSend) {
+      const payload = {
+        action: 'sale',
+        barcode: record.barcode,
+        qty: qtyToSend,
+        type: 'Sale',
+        timestamp: record.timestamp,
+        notes: settings.deviceLabel ? `POS (${settings.deviceLabel})` : 'POS Scanner'
+      };
+
+      try {
+        await postToAppsScript(payload);
+        record.syncStatus = 'synced';
+        saveScans();
+        updateAllUI();
+      } catch (err) {
+        record.syncStatus = 'pending';
+        saveScans();
+        offlineQueue.push({ ...payload, _localSaleId: record.id });
+        saveQueue();
+        updateAllUI();
+      }
+    }
+
+    function quickIncrementLastScan() {
+      if (!lastScannedRecord || lastScannedRecord.isPriceCheck) return;
+      const target = scans.find(s => s.id === lastScannedRecord.id);
+      if (!target) return;
+
+      target.qty = (target.qty || 1) + 1;
+      target.timestamp = new Date().toISOString();
+      if (settings.autoSync && settings.appsScriptUrl) target.syncStatus = 'pending';
+      saveScans();
+
+      const item = lookupCatalog(target.barcode);
+      if (item && typeof item.currentStock === 'number') {
+        item.currentStock = Math.max(0, item.currentStock - 1);
+        saveCatalog();
+      }
+
+      lastScannedRecord = target;
+      playPosBeep('known');
+      triggerHaptic();
+      updateLastScannedCard();
+      updateAllUI();
+      showToast(`+1 Unit (Qty: ${target.qty})`);
+
+      if (settings.autoSync && settings.appsScriptUrl) {
+        sendSaleToSheet(target, 1);
+      }
+    }
+
     function updateLastScannedCard() {
+      const badgeEl = document.getElementById('lastScannedBadge');
       const nameEl = document.getElementById('lastScannedName');
-      const codeEl = document.getElementById('lastScannedCode');
+      const metaEl = document.getElementById('lastScannedMeta');
       const timeEl = document.getElementById('lastScannedTime');
+      const priceEl = document.getElementById('lastScannedPrice');
+      const lineTotalEl = document.getElementById('lastScannedLineTotal');
       const plusBtn = document.getElementById('btnQuickPlusOne');
 
       if (!lastScannedRecord) {
+        badgeEl.textContent = 'Last Scanned';
+        badgeEl.className = 'text-[10px] font-extrabold uppercase tracking-wider text-pos-primary bg-pos-pill px-2 py-0.5 rounded-md';
         nameEl.textContent = 'Ready to scan...';
-        codeEl.textContent = 'Point camera at a barcode or use USB scanner';
+        metaEl.textContent = 'Start camera or enter barcode below';
         timeEl.textContent = '--:--:--';
+        priceEl.textContent = '--';
+        lineTotalEl.classList.add('hidden');
         plusBtn.disabled = true;
         return;
       }
 
-      const mappedName = lookupProductName(lastScannedRecord.barcode) || lastScannedRecord.itemName || 'Unlisted Item';
-      nameEl.textContent = mappedName;
-      codeEl.textContent = lastScannedRecord.barcode;
+      const liveItem = lookupCatalog(lastScannedRecord.barcode);
+      const displayName = liveItem ? liveItem.name : (lastScannedRecord.itemName || 'Unlisted Item');
+      const unitPrice = liveItem ? liveItem.retailPrice : parseNum(lastScannedRecord.unitPrice);
+      const qty = lastScannedRecord.qty || 1;
+
+      if (lastScannedRecord.isPriceCheck) {
+        badgeEl.textContent = 'Price Check';
+        badgeEl.className = 'text-[10px] font-extrabold uppercase tracking-wider text-teal-800 bg-teal-100 px-2 py-0.5 rounded-md';
+        plusBtn.disabled = true;
+      } else {
+        badgeEl.textContent = 'Last Sale';
+        badgeEl.className = 'text-[10px] font-extrabold uppercase tracking-wider text-pos-primary bg-pos-pill px-2 py-0.5 rounded-md';
+        plusBtn.disabled = false;
+      }
+
+      nameEl.textContent = displayName;
+      metaEl.textContent = `${lastScannedRecord.barcode}${liveItem && liveItem.category ? ' • ' + liveItem.category : ''}`;
       timeEl.textContent = formatTimeShort(lastScannedRecord.timestamp);
-      plusBtn.disabled = false;
+      priceEl.textContent = formatMoney(unitPrice, 'No price');
+
+      if (!lastScannedRecord.isPriceCheck && unitPrice !== null) {
+        lineTotalEl.textContent = `${qty} × $${unitPrice.toFixed(2)} = $${(unitPrice * qty).toFixed(2)}`;
+        lineTotalEl.classList.remove('hidden');
+      } else if (!lastScannedRecord.isPriceCheck) {
+        lineTotalEl.textContent = `Qty: ${qty}`;
+        lineTotalEl.classList.remove('hidden');
+      } else {
+        lineTotalEl.classList.add('hidden');
+      }
     }
 
-    function quickIncrementLastScan() {
-      if (!lastScannedRecord) return;
-      logSale(lastScannedRecord.barcode, 1);
-      showToast(`+1 Qty logged`);
-    }
-
-    function handleManualSubmit(e) {
+    function handleManualSaleSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('manualBarcodeInput');
       const code = input.value.trim();
       if (!code) return;
-      logSale(code, 1);
       input.value = '';
-      showToast(`Logged ${code}`);
+      handleSaleTabBarcode(code, true);
     }
 
-    const SAMPLE_CODES = ['028200003843', '716165177357', '070330600010'];
-    let sampleIndex = 0;
-    function triggerTestScan() {
-      unlockAudio();
-      const code = SAMPLE_CODES[sampleIndex % SAMPLE_CODES.length];
-      sampleIndex++;
-      logSale(code, 1);
+    // =========================================================================
+    // 8. COUNT TAB: INITIAL INVENTORY SETUP & MULTI-DEVICE COUNTING
+    // =========================================================================
+    function saveDeviceLabel(val) {
+      settings.deviceLabel = String(val || '').trim();
+      saveSettings();
+    }
+
+    function handleManualCountSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('manualCountBarcodeInput');
+      const code = input.value.trim();
+      if (!code) return;
+      input.value = '';
+      openCountModal(code);
+    }
+
+    function openCountModal(barcode) {
+      activeCountBarcode = String(barcode).trim();
+      isCountModalOpen = true;
+
+      const existing = lookupCatalog(activeCountBarcode);
+      activeCountIsNew = !existing;
+      activeCountMode = 'add';
+
+      document.getElementById('countModalBarcode').textContent = activeCountBarcode;
+      const badge = document.getElementById('countModalBadge');
+      const recCard = document.getElementById('recognizedItemCard');
+      const detailsWrap = document.getElementById('countDetailsFields');
+      const modeToggleWrap = document.getElementById('countModeToggleWrap');
+
+      document.getElementById('countQtyInput').value = 1;
+
+      if (activeCountIsNew) {
+        badge.textContent = 'New Item — First-Time Setup';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800';
+        recCard.classList.add('hidden');
+        modeToggleWrap.classList.add('hidden');
+        detailsWrap.classList.remove('hidden');
+
+        document.getElementById('countNameInput').value = '';
+        document.getElementById('countCategoryInput').value = 'Cigarettes';
+        document.getElementById('countCostInput').value = '';
+        document.getElementById('countPriceInput').value = '';
+        document.getElementById('countReorderInput').value = 5;
+      } else {
+        badge.textContent = 'Item Recognized — Details Remembered!';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-pos-pill text-pos-primary';
+        recCard.classList.remove('hidden');
+        modeToggleWrap.classList.remove('hidden');
+        detailsWrap.classList.add('hidden');
+        document.getElementById('editDetailsToggleText').textContent = 'Edit Name / Cost / Price';
+
+        document.getElementById('recItemName').textContent = existing.name;
+        document.getElementById('recItemCategory').textContent = existing.category || 'General';
+        document.getElementById('recItemStock').textContent = `Sheet Stock: ${existing.currentStock ?? 0}`;
+        document.getElementById('recItemCost').textContent = formatMoney(existing.unitCost, 'Not set');
+        document.getElementById('recItemPrice').textContent = formatMoney(existing.retailPrice, 'Not set');
+
+        // Pre-populate hidden edit fields
+        document.getElementById('countNameInput').value = existing.name || '';
+        document.getElementById('countCategoryInput').value = existing.category || 'Cigarettes';
+        document.getElementById('countCostInput').value = existing.unitCost ?? '';
+        document.getElementById('countPriceInput').value = existing.retailPrice ?? '';
+        document.getElementById('countReorderInput').value = existing.reorderLevel ?? 5;
+        setCountQtyMode('add');
+      }
+
+      document.getElementById('countModal').classList.remove('hidden');
+      lucide.createIcons();
+
+      setTimeout(() => {
+        if (activeCountIsNew) document.getElementById('countNameInput').focus();
+        else {
+          const qtyEl = document.getElementById('countQtyInput');
+          qtyEl.focus();
+          qtyEl.select();
+        }
+      }, 120);
+    }
+
+    function closeCountModal() {
+      isCountModalOpen = false;
+      document.getElementById('countModal').classList.add('hidden');
       startCooldown();
     }
 
+    function toggleEditDetails() {
+      const wrap = document.getElementById('countDetailsFields');
+      const isHidden = wrap.classList.toggle('hidden');
+      document.getElementById('editDetailsToggleText').textContent = isHidden ? 'Edit Name / Cost / Price' : 'Hide Details';
+    }
+
+    function setCountQtyMode(mode) {
+      activeCountMode = mode;
+      const btnAdd = document.getElementById('btnCountModeAdd');
+      const btnSet = document.getElementById('btnCountModeSet');
+      if (mode === 'add') {
+        btnAdd.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-pos-primary text-white transition';
+        btnSet.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pos-muted transition';
+      } else {
+        btnSet.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-pos-primary text-white transition';
+        btnAdd.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pos-muted transition';
+      }
+    }
+
+    function adjustCountQty(delta) {
+      const input = document.getElementById('countQtyInput');
+      const current = parseInt(input.value, 10) || 0;
+      input.value = Math.max(0, current + delta);
+    }
+
+    async function submitCountItem(e) {
+      e.preventDefault();
+      const barcode = activeCountBarcode;
+      const name = document.getElementById('countNameInput').value.trim();
+      const category = document.getElementById('countCategoryInput').value;
+      const unitCost = parseNum(document.getElementById('countCostInput').value);
+      const retailPrice = parseNum(document.getElementById('countPriceInput').value);
+      const qty = parseInt(document.getElementById('countQtyInput').value, 10) || 0;
+      const reorderLevel = parseInt(document.getElementById('countReorderInput').value, 10);
+      const countMode = activeCountIsNew ? 'set' : activeCountMode;
+
+      if (!name) {
+        showToast('Please enter a Product Name', 'error');
+        return;
+      }
+
+      const payload = {
+        action: 'initial_count',
+        barcode,
+        name,
+        category,
+        unitCost: unitCost ?? '',
+        retailPrice: retailPrice ?? '',
+        qty,
+        countMode,
+        reorderLevel: Number.isFinite(reorderLevel) ? reorderLevel : 5,
+        deviceLabel: settings.deviceLabel || 'Counter Device'
+      };
+
+      // Optimistic local catalog update
+      const prev = lookupCatalog(barcode);
+      const optimisticStock = countMode === 'add' ? ((prev ? prev.currentStock : 0) + qty) : qty;
+      catalog[barcode] = {
+        barcode,
+        name,
+        category,
+        startingStock: optimisticStock,
+        currentStock: optimisticStock,
+        reorderLevel: payload.reorderLevel,
+        unitCost: unitCost,
+        retailPrice: retailPrice
+      };
+      saveCatalog();
+
+      const sessionEntry = {
+        id: generateId('cnt'),
+        timestamp: new Date().toISOString(),
+        barcode,
+        name,
+        category,
+        qty,
+        countMode,
+        updatedStock: optimisticStock,
+        syncStatus: settings.appsScriptUrl ? 'pending' : 'local'
+      };
+
+      countSession.unshift(sessionEntry);
+      saveCountSession();
+
+      closeCountModal();
+      playPosBeep('chime');
+      triggerHaptic();
+      updateAllUI();
+
+      if (settings.appsScriptUrl) {
+        try {
+          const resp = await postToAppsScript(payload);
+          const serverStock = parseNum(resp && (resp.currentStock ?? resp.updatedStock ?? resp.startingStock));
+          if (serverStock !== null) {
+            catalog[barcode].currentStock = serverStock;
+            catalog[barcode].startingStock = serverStock;
+            saveCatalog();
+            sessionEntry.updatedStock = serverStock;
+          }
+          sessionEntry.syncStatus = 'synced';
+          saveCountSession();
+          updateAllUI();
+          showToast(`Saved ${name} (Stock: ${sessionEntry.updatedStock})`);
+        } catch (err) {
+          sessionEntry.syncStatus = 'pending';
+          saveCountSession();
+          offlineQueue.push(payload);
+          saveQueue();
+          updateAllUI();
+          showToast('Saved locally — queued for Sheet sync', 'info');
+        }
+      } else {
+        showToast(`Saved ${name} locally (Connect Sheet in Settings)`);
+      }
+    }
+
+    function renderCountSession() {
+      document.getElementById('sessionCountBadge').textContent = `${countSession.length} ${countSession.length === 1 ? 'entry' : 'entries'}`;
+      const container = document.getElementById('countSessionList');
+
+      if (!countSession.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white border border-pos-border p-6 text-center shadow-sm">
+            <p class="text-sm font-bold text-pos-ink">No items counted yet</p>
+            <p class="text-xs text-pos-muted mt-1">Scan a barcode above to add a new product or count shelf stock.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = countSession.slice(0, 30).map(entry => {
+        const dotColor = entry.syncStatus === 'synced' ? 'bg-pos-bright' : entry.syncStatus === 'pending' ? 'bg-amber-400' : 'bg-slate-300';
+        const badgeText = entry.countMode === 'add' ? `+${entry.qty}` : `=${entry.qty}`;
+        return `
+          <div class="rounded-2xl bg-white border border-pos-border p-3 shadow-sm flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+                <p class="text-sm font-extrabold text-pos-ink truncate">${escapeHtml(entry.name)}</p>
+              </div>
+              <p class="font-mono text-[11px] text-pos-muted pl-4 mt-0.5">${escapeHtml(entry.barcode)} • ${formatTimeShort(entry.timestamp)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-2 py-0.5 rounded-lg bg-pos-pill text-pos-primary font-mono text-xs font-extrabold">${badgeText}</span>
+              <span class="block text-[10px] font-semibold text-pos-muted mt-0.5">Total: ${entry.updatedStock}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     // =========================================================================
-    // 9. TABS, STATS & HISTORY RENDERING
+    // 9. TABS, HISTORY (SALES LOG + INVENTORY CATALOG) & SETTINGS UI
     // =========================================================================
     function switchTab(tab) {
       currentTab = tab;
+
+      // Cleanly tear down camera when leaving Scan/Count tabs
+      if (tab !== 'scan' && tab !== 'count' && isCameraRunning) {
+        stopCamera();
+      }
+
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(`view-${tab}`);
       if (target) target.classList.add('active');
 
-      ['scan', 'history', 'settings'].forEach(t => {
+      ['scan', 'count', 'history', 'settings'].forEach(t => {
         const btn = document.getElementById(`nav-${t}`);
         if (!btn) return;
         if (t === tab) {
-          btn.classList.add('text-mint-primary');
-          btn.classList.remove('text-mint-muted');
+          btn.classList.add('text-pos-primary');
+          btn.classList.remove('text-pos-muted');
           btn.querySelector('span').className = 'text-[11px] font-bold';
         } else {
-          btn.classList.remove('text-mint-primary');
-          btn.classList.add('text-mint-muted');
+          btn.classList.remove('text-pos-primary');
+          btn.classList.add('text-pos-muted');
           btn.querySelector('span').className = 'text-[11px] font-semibold';
         }
       });
 
+      mountCameraToTab(tab);
       window.scrollTo({ top: 0, behavior: 'instant' });
-      if (tab === 'history') renderHistory();
+
+      if (tab === 'count') renderCountSession();
+      if (tab === 'history') {
+        renderSalesHistory();
+        renderInventoryCatalog();
+      }
       if (tab === 'settings') updateSettingsUI();
+    }
+
+    function setHistorySubTab(sub) {
+      historySubTab = sub;
+      const salesBtn = document.getElementById('subtabSalesBtn');
+      const catBtn = document.getElementById('subtabCatalogBtn');
+      const salesView = document.getElementById('subview-sales');
+      const catView = document.getElementById('subview-catalog');
+
+      if (sub === 'sales') {
+        salesBtn.className = 'py-2 rounded-xl text-xs font-bold bg-pos-primary text-white transition flex items-center justify-center gap-1.5';
+        catBtn.className = 'py-2 rounded-xl text-xs font-semibold text-pos-muted hover:text-pos-ink transition flex items-center justify-center gap-1.5';
+        salesView.classList.remove('hidden');
+        catView.classList.add('hidden');
+        renderSalesHistory();
+      } else {
+        catBtn.className = 'py-2 rounded-xl text-xs font-bold bg-pos-primary text-white transition flex items-center justify-center gap-1.5';
+        salesBtn.className = 'py-2 rounded-xl text-xs font-semibold text-pos-muted hover:text-pos-ink transition flex items-center justify-center gap-1.5';
+        catView.classList.remove('hidden');
+        salesView.classList.add('hidden');
+        renderInventoryCatalog();
+      }
     }
 
     function getTodayScans() {
@@ -1374,84 +2368,97 @@
       return scans.filter(s => s.dateKey === todayKey);
     }
 
-    function updateHeaderAndStats() {
-      const todayScans = getTodayScans();
-      const todayUnits = todayScans.reduce((sum, s) => sum + (s.qty || 1), 0);
-      const uniqueToday = new Set(todayScans.map(s => s.barcode)).size;
-      const pendingCount = scans.filter(s => s.syncStatus === 'pending').length;
+    function updateAllUI() {
+      const todayUnits = getTodayScans().reduce((sum, s) => sum + (s.qty || 1), 0);
+      const catCount = Object.keys(catalog).length;
+      const queueCount = offlineQueue.length;
 
       document.getElementById('headerTodayCount').textContent = todayUnits;
-      document.getElementById('statUnitsToday').textContent = todayUnits;
-      document.getElementById('statUniqueToday').textContent = uniqueToday;
-
-      const syncBtnText = document.getElementById('syncQueueBtnText');
-      if (syncBtnText) syncBtnText.textContent = `Retry Offline Queue (${pendingCount})`;
+      document.getElementById('scanCatalogCountText').textContent = `${catCount} ${catCount === 1 ? 'item' : 'items'}`;
+      document.getElementById('syncQueueBtnText').textContent = `Retry Queue Now (${queueCount})`;
 
       const dot = document.getElementById('headerSyncDot');
       const label = document.getElementById('headerSyncLabel');
-      const statSync = document.getElementById('statSyncStatus');
+      const scanDot = document.getElementById('scanSheetBadgeDot');
 
-      if (settings.autoSync && settings.appsScriptUrl) {
-        if (pendingCount > 0) {
+      if (settings.appsScriptUrl) {
+        if (queueCount > 0) {
           dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
-          label.textContent = `Queued (${pendingCount})`;
-          if (statSync) statSync.textContent = `${pendingCount} Queued`;
+          label.textContent = `Sheet • ${queueCount} queued`;
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-mint-bright shrink-0';
-          label.textContent = 'Sheets Synced';
-          if (statSync) statSync.textContent = 'Synced';
+          dot.className = 'w-2 h-2 rounded-full bg-pos-bright shrink-0';
+          label.textContent = 'Google Sheet Connected';
         }
+        scanDot.className = 'w-2 h-2 rounded-full bg-pos-bright shrink-0';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
         label.textContent = 'Local Mode';
-        if (statSync) statSync.textContent = 'Local';
+        scanDot.className = 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
       }
+
+      if (currentTab === 'count') renderCountSession();
+      if (currentTab === 'history') {
+        renderSalesHistory();
+        renderInventoryCatalog();
+      }
+      if (currentTab === 'settings') updateSettingsUI();
     }
 
     function setHistoryFilter(mode) {
       historyFilter = mode;
       const btnToday = document.getElementById('filterTodayBtn');
       const btnAll = document.getElementById('filterAllBtn');
-
       if (mode === 'today') {
-        btnToday.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-mint-primary text-white transition';
-        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-mint-muted hover:text-mint-dark transition';
+        btnToday.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-pos-primary text-white transition';
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-pos-muted hover:text-pos-ink transition';
       } else {
-        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-mint-primary text-white transition';
-        btnToday.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-mint-muted hover:text-mint-dark transition';
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-pos-primary text-white transition';
+        btnToday.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-pos-muted hover:text-pos-ink transition';
       }
-      renderHistory();
+      renderSalesHistory();
     }
 
     function clearHistorySearch() {
       document.getElementById('historySearchInput').value = '';
-      renderHistory();
+      renderSalesHistory();
     }
 
-    function renderHistory() {
-      updateHeaderAndStats();
-
+    function renderSalesHistory() {
       const searchInput = document.getElementById('historySearchInput');
       const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-      document.getElementById('btnClearSearch').classList.toggle('hidden', !query);
+      document.getElementById('btnClearHistorySearch').classList.toggle('hidden', !query);
 
-      let list = historyFilter === 'today' ? getTodayScans() : [...scans];
+      const baseList = historyFilter === 'today' ? getTodayScans() : [...scans];
+      const totalUnits = baseList.reduce((sum, s) => sum + (s.qty || 1), 0);
+      const totalRevenue = baseList.reduce((sum, s) => {
+        const live = lookupCatalog(s.barcode);
+        const price = live ? live.retailPrice : parseNum(s.unitPrice);
+        return sum + (price !== null ? price * (s.qty || 1) : 0);
+      }, 0);
+
+      document.getElementById('statUnitsLabel').textContent = historyFilter === 'today' ? 'Units Sold Today' : 'All-Time Units';
+      document.getElementById('statSalesLabel').textContent = historyFilter === 'today' ? 'Revenue Today' : 'All-Time Revenue';
+      document.getElementById('statUnitsValue').textContent = totalUnits;
+      document.getElementById('statSalesValue').textContent = `$${totalRevenue.toFixed(2)}`;
+
+      let list = baseList;
       if (query) {
-        list = list.filter(item => {
-          const name = (lookupProductName(item.barcode) || item.itemName || '').toLowerCase();
-          return item.barcode.toLowerCase().includes(query) || name.includes(query);
+        list = list.filter(it => {
+          const live = lookupCatalog(it.barcode);
+          const name = (live ? live.name : (it.itemName || '')).toLowerCase();
+          return it.barcode.toLowerCase().includes(query) || name.includes(query);
         });
       }
 
-      const container = document.getElementById('historyList');
+      const container = document.getElementById('salesHistoryList');
       if (!list.length) {
         container.innerHTML = `
-          <div class="rounded-2xl bg-white border border-mint-border p-8 text-center shadow-sm">
-            <div class="w-12 h-12 rounded-2xl bg-mint-soft border border-mint-border flex items-center justify-center text-mint-primary mx-auto mb-3">
+          <div class="rounded-2xl bg-white border border-pos-border p-8 text-center shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary mx-auto mb-3">
               <i data-lucide="inbox" class="w-6 h-6"></i>
             </div>
-            <p class="text-sm font-bold text-mint-dark">No scans yet</p>
-            <p class="text-xs text-mint-muted mt-1">${query ? 'Try a different search term.' : 'Scanned sales will appear here automatically.'}</p>
+            <p class="text-sm font-bold text-pos-ink">No sales logged yet</p>
+            <p class="text-xs text-pos-muted mt-1">${query ? 'Try a different search term.' : 'Use the Scan tab to ring up your first sale.'}</p>
           </div>
         `;
         lucide.createIcons();
@@ -1459,39 +2466,123 @@
       }
 
       container.innerHTML = list.map(item => {
-        const displayName = lookupProductName(item.barcode) || item.itemName || 'Unlisted Item';
-        const dotColor = item.syncStatus === 'synced' ? 'bg-mint-bright' : item.syncStatus === 'pending' ? 'bg-amber-400' : 'bg-slate-300';
+        const live = lookupCatalog(item.barcode);
+        const displayName = live ? live.name : (item.itemName || 'Unlisted Item');
+        const unitPrice = live ? live.retailPrice : parseNum(item.unitPrice);
+        const qty = item.qty || 1;
+        const lineTotal = unitPrice !== null ? `$${(unitPrice * qty).toFixed(2)}` : 'No price';
+        const badgeCls = item.syncStatus === 'synced'
+          ? 'bg-pos-pill text-pos-primary'
+          : item.syncStatus === 'pending'
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-slate-100 text-slate-500';
+        const badgeLbl = item.syncStatus === 'synced' ? 'Synced' : item.syncStatus === 'pending' ? 'Pending' : 'Local';
         const timeDisplay = historyFilter === 'today'
           ? formatTimeShort(item.timestamp)
           : `${formatDateShort(item.timestamp)} • ${formatTimeShort(item.timestamp)}`;
 
         return `
-          <div class="rounded-2xl bg-white border border-mint-border p-3.5 shadow-sm flex items-center justify-between gap-3">
+          <div class="rounded-2xl bg-white border border-pos-border p-3.5 shadow-sm flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full ${dotColor} shrink-0" title="${item.syncStatus}"></span>
-                <p class="text-sm font-bold text-mint-dark truncate">${escapeHtml(displayName)}</p>
-                <span class="px-1.5 py-0.5 rounded-md bg-mint-soft border border-mint-border text-[10px] font-bold text-mint-primary shrink-0">×${item.qty || 1}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-sm font-extrabold text-pos-ink truncate">${escapeHtml(displayName)}</p>
+                <span class="px-1.5 py-0.5 rounded-md bg-pos-pill text-[10px] font-extrabold text-pos-primary">×${qty}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${badgeCls}">${badgeLbl}</span>
               </div>
-              <div class="flex items-center gap-2 mt-1 pl-4">
-                <span class="font-mono text-xs text-mint-muted">${escapeHtml(item.barcode)}</span>
-                <span class="text-mint-border">•</span>
-                <span class="font-mono text-[11px] text-mint-muted">${timeDisplay}</span>
+              <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-1 text-[11px] text-pos-muted font-mono">
+                <span>${escapeHtml(item.barcode)}</span>
+                <span>•</span>
+                <span>${timeDisplay}</span>
               </div>
             </div>
 
-            <button onclick="requestDeleteItem('${item.id}')" aria-label="Delete scan" class="shrink-0 w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-500 hover:bg-rose-100 flex items-center justify-center active:scale-95 transition">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-sm font-black ${unitPrice !== null ? 'text-pos-primary' : 'text-pos-muted'}">${lineTotal}</span>
+              <button onclick="requestDeleteItem('${item.id}')" aria-label="Delete scan (PIN required)" class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-500 hover:bg-rose-100 flex items-center justify-center active:scale-95 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
-
       lucide.createIcons();
     }
 
+    function clearCatalogSearch() {
+      document.getElementById('catalogSearchInput').value = '';
+      renderInventoryCatalog();
+    }
+
+    function renderInventoryCatalog() {
+      const allItems = Object.values(catalog);
+      document.getElementById('catalogSubLabel').textContent = `${allItems.length} ${allItems.length === 1 ? 'item' : 'items'} in Master Inventory`;
+
+      const query = (document.getElementById('catalogSearchInput').value || '').trim().toLowerCase();
+      document.getElementById('btnClearCatalogSearch').classList.toggle('hidden', !query);
+
+      let items = allItems;
+      if (query) {
+        items = items.filter(it =>
+          (it.name || '').toLowerCase().includes(query) ||
+          (it.barcode || '').toLowerCase().includes(query) ||
+          (it.category || '').toLowerCase().includes(query)
+        );
+      }
+      items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+      const container = document.getElementById('catalogListContainer');
+      if (!allItems.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white border border-pos-border p-8 text-center shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary mx-auto mb-3">
+              <i data-lucide="package-plus" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-pos-ink">No inventory yet</p>
+            <p class="text-xs text-pos-muted mt-1">Use the <strong class="text-pos-primary">Count</strong> tab to scan your first item.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white border border-pos-border p-6 text-center shadow-sm">
+            <p class="text-sm font-bold text-pos-ink">No matching items</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(it => {
+        const stock = it.currentStock ?? 0;
+        const reorder = it.reorderLevel ?? 5;
+        const stockCls = stock <= 0
+          ? 'bg-rose-100 text-rose-700'
+          : stock <= reorder
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-pos-pill text-pos-primary';
+
+        return `
+          <div class="rounded-2xl bg-white border border-pos-border p-3.5 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-extrabold text-pos-ink truncate">${escapeHtml(it.name)}</p>
+              <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                <span class="px-2 py-0.5 rounded-md bg-pos-bg border border-pos-border text-[10px] font-semibold text-pos-muted">${escapeHtml(it.category || 'General')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stockCls}">Stock: ${stock}</span>
+              </div>
+              <p class="font-mono text-[11px] text-pos-muted mt-1">${escapeHtml(it.barcode)} • Cost: ${formatMoney(it.unitCost, '--')}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block font-mono text-lg font-black text-pos-primary">${formatMoney(it.retailPrice, '--')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     // =========================================================================
-    // 10. MANDATORY 4-DIGIT MANAGER PIN MODAL
+    // 10. 4-DIGIT MANAGER PIN MODAL
     // =========================================================================
     function openPinModal(title, subtitle, context) {
       pinBuffer = '';
@@ -1511,29 +2602,21 @@
     }
 
     function requestDeleteItem(scanId) {
-      openPinModal('Enter Manager PIN', 'Verify PIN to delete this entry', {
-        mode: 'delete-item',
-        payload: scanId
-      });
+      openPinModal('Enter Manager PIN', 'Verify PIN to delete this sale', { mode: 'delete-item', payload: scanId });
     }
 
     function requestClearHistory() {
       const targetList = historyFilter === 'today' ? getTodayScans() : scans;
       if (!targetList.length) {
-        showToast('History is already empty', 'info');
+        showToast('Sales log is already empty', 'info');
         return;
       }
-      const label = historyFilter === 'today' ? "today's history" : 'ALL sales history';
-      openPinModal('Enter Manager PIN', `Verify PIN to clear ${label}`, {
-        mode: 'clear-history',
-        payload: historyFilter
-      });
+      const label = historyFilter === 'today' ? "today's sales" : 'ALL sales history';
+      openPinModal('Enter Manager PIN', `Verify PIN to clear ${label}`, { mode: 'clear-history', payload: historyFilter });
     }
 
     function startChangePinFlow() {
-      openPinModal('Verify Current PIN', 'Enter your current 4-digit PIN', {
-        mode: 'change-pin-verify'
-      });
+      openPinModal('Verify Current PIN', 'Enter your current 4-digit PIN', { mode: 'change-pin-verify' });
     }
 
     function pressPinDigit(digit) {
@@ -1541,10 +2624,7 @@
       pinBuffer += digit;
       document.getElementById('pinErrorMsg').textContent = '';
       updatePinDots();
-
-      if (pinBuffer.length === 4) {
-        setTimeout(evaluatePinInput, 120);
-      }
+      if (pinBuffer.length === 4) setTimeout(evaluatePinInput, 120);
     }
 
     function pressPinBackspace() {
@@ -1554,14 +2634,13 @@
     }
 
     function updatePinDots() {
-      const dots = document.querySelectorAll('#pinDotsContainer .pin-dot');
-      dots.forEach((dot, idx) => {
+      document.querySelectorAll('#pinDotsContainer .pin-dot').forEach((dot, idx) => {
         if (idx < pinBuffer.length) {
-          dot.classList.add('bg-mint-primary', 'border-mint-primary', 'scale-110');
-          dot.classList.remove('border-mint-border');
+          dot.classList.add('bg-pos-primary', 'border-pos-primary', 'scale-110');
+          dot.classList.remove('border-pos-border');
         } else {
-          dot.classList.remove('bg-mint-primary', 'border-mint-primary', 'scale-110');
-          dot.classList.add('border-mint-border');
+          dot.classList.remove('bg-pos-primary', 'border-pos-primary', 'scale-110');
+          dot.classList.add('border-pos-border');
         }
       });
     }
@@ -1574,7 +2653,7 @@
       box.classList.add('animate-shake');
       pinBuffer = '';
       updatePinDots();
-      if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+      if (settings.hapticEnabled && navigator.vibrate) navigator.vibrate([40, 40, 40]);
     }
 
     function evaluatePinInput() {
@@ -1584,20 +2663,34 @@
         if (pinBuffer !== settings.pin) return triggerPinError('Incorrect PIN');
         const id = pinContext.payload;
         closePinModal();
-        executeDeleteScan(id);
+        scans = scans.filter(s => s.id !== id);
+        saveScans();
+        if (lastScannedRecord && lastScannedRecord.id === id) {
+          lastScannedRecord = scans[0] || null;
+          updateLastScannedCard();
+        }
+        updateAllUI();
+        showToast('Sale deleted');
       } else if (pinContext.mode === 'clear-history') {
         if (pinBuffer !== settings.pin) return triggerPinError('Incorrect PIN');
         const scope = pinContext.payload;
         closePinModal();
-        executeClearHistory(scope);
+        if (scope === 'today') {
+          const todayKey = getLocalDateKey();
+          scans = scans.filter(s => s.dateKey !== todayKey);
+        } else {
+          scans = [];
+        }
+        saveScans();
+        lastScannedRecord = scans[0] || null;
+        updateLastScannedCard();
+        updateAllUI();
+        showToast(scope === 'today' ? "Today's sales cleared" : 'All sales cleared');
       } else if (pinContext.mode === 'change-pin-verify') {
         if (pinBuffer !== settings.pin) return triggerPinError('Incorrect current PIN');
         openPinModal('Enter New PIN', 'Choose a new 4-digit Manager PIN', { mode: 'change-pin-new' });
       } else if (pinContext.mode === 'change-pin-new') {
-        openPinModal('Confirm New PIN', 'Re-enter your new 4-digit PIN', {
-          mode: 'change-pin-confirm',
-          tempNewPin: pinBuffer
-        });
+        openPinModal('Confirm New PIN', 'Re-enter your new 4-digit PIN', { mode: 'change-pin-confirm', tempNewPin: pinBuffer });
       } else if (pinContext.mode === 'change-pin-confirm') {
         if (pinBuffer !== pinContext.tempNewPin) return triggerPinError('PINs did not match');
         settings.pin = pinBuffer;
@@ -1609,137 +2702,20 @@
       }
     }
 
-    function executeDeleteScan(scanId) {
-      const idx = scans.findIndex(s => s.id === scanId);
-      if (idx === -1) return;
-      scans.splice(idx, 1);
-      saveScans();
-
-      if (lastScannedRecord && lastScannedRecord.id === scanId) {
-        lastScannedRecord = scans[0] || null;
-        updateLastScannedCard();
-      }
-      renderHistory();
-      showToast('Scan deleted');
-
-      if (settings.autoSync && settings.appsScriptUrl) {
-        postDeleteToSheets(scanId);
-      }
-    }
-
-    function executeClearHistory(scope) {
-      let deletedIds = [];
-      if (scope === 'today') {
-        const todayKey = getLocalDateKey();
-        deletedIds = scans.filter(s => s.dateKey === todayKey).map(s => s.id);
-        scans = scans.filter(s => s.dateKey !== todayKey);
-      } else {
-        deletedIds = scans.map(s => s.id);
-        scans = [];
-      }
-
-      saveScans();
-      lastScannedRecord = scans[0] || null;
-      updateLastScannedCard();
-      renderHistory();
-      showToast(scope === 'today' ? "Today's history cleared" : 'All history cleared');
-
-      if (settings.autoSync && settings.appsScriptUrl) {
-        deletedIds.forEach(id => postDeleteToSheets(id));
-      }
-    }
-
     // =========================================================================
-    // 11. GOOGLE SHEETS LIVE SYNC & OFFLINE RETRY QUEUE
+    // 11. SETTINGS & CSV EXPORTS
     // =========================================================================
-    async function postScanToSheets(record) {
-      if (!settings.appsScriptUrl) return false;
-      try {
-        await fetch(settings.appsScriptUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'add',
-            id: record.id,
-            timestamp: record.timestamp,
-            date: record.dateKey,
-            time: formatTimeShort(record.timestamp),
-            barcode: record.barcode,
-            itemName: lookupProductName(record.barcode) || record.itemName || '',
-            qty: record.qty || 1
-          })
-        });
-        record.syncStatus = 'synced';
-        saveScans();
-        updateHeaderAndStats();
-        if (currentTab === 'history') renderHistory();
-        return true;
-      } catch (e) {
-        record.syncStatus = 'pending';
-        saveScans();
-        updateHeaderAndStats();
-        return false;
-      }
-    }
-
-    async function postDeleteToSheets(scanId) {
-      if (!settings.appsScriptUrl) return;
-      try {
-        await fetch(settings.appsScriptUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'delete', id: scanId })
-        });
-      } catch (e) {}
-    }
-
-    async function syncPendingScans(showFeedback = false) {
-      if (!settings.appsScriptUrl) {
-        if (showFeedback) showToast('Enter your Apps Script URL first', 'error');
+    async function saveAndSyncCatalog() {
+      const urlVal = document.getElementById('appsScriptUrlInput').value.trim();
+      if (!urlVal) {
+        showToast('Paste your /exec URL first', 'error');
         return;
       }
-      const pending = scans.filter(s => s.syncStatus === 'pending');
-      if (!pending.length) {
-        if (showFeedback) showToast('Offline queue is empty', 'info');
-        return;
-      }
-
-      if (showFeedback) showToast(`Syncing ${pending.length} scan(s)...`, 'info');
-      let okCount = 0;
-      for (const rec of pending) {
-        if (await postScanToSheets(rec)) okCount++;
-      }
-      if (showFeedback) showToast(`Synced ${okCount} of ${pending.length} scan(s)`);
-    }
-
-    async function testSheetsConnection() {
-      const url = document.getElementById('appsScriptUrlInput').value.trim();
-      if (!url) {
-        showToast('Paste your Apps Script URL first', 'error');
-        return;
-      }
-      settings.appsScriptUrl = url;
+      settings.appsScriptUrl = urlVal;
+      settings.autoSync = true;
       saveSettings();
-      showToast('Testing connection...', 'info');
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'ping', timestamp: new Date().toISOString() })
-        });
-        showToast('Connection ping sent to Google Sheets!');
-      } catch (e) {
-        showToast('Network error reaching URL', 'error');
-      }
-    }
-
-    function saveAppsScriptUrl() {
-      settings.appsScriptUrl = document.getElementById('appsScriptUrlInput').value.trim();
-      saveSettings();
-      updateHeaderAndStats();
+      updateSettingsUI();
+      await refreshCatalogFromSheet(true);
     }
 
     function handleAutoSyncToggle() {
@@ -1747,175 +2723,125 @@
       const urlVal = document.getElementById('appsScriptUrlInput').value.trim();
       if (checked && !urlVal) {
         document.getElementById('toggleAutoSync').checked = false;
-        showToast('Paste your Apps Script URL first', 'error');
+        showToast('Paste your /exec URL first', 'error');
         return;
       }
       settings.appsScriptUrl = urlVal;
       settings.autoSync = checked;
       saveSettings();
-      updateHeaderAndStats();
-      showToast(checked ? 'Live Auto-Sync enabled' : 'Live Auto-Sync off', 'info');
+      updateAllUI();
+      showToast(checked ? 'Auto-Sync ON' : 'Auto-Sync OFF', 'info');
     }
 
-    // =========================================================================
-    // 12. CSV EXPORTS, COPY SUMMARY & PRODUCT CATALOG
-    // =========================================================================
-    function downloadCSV(scope) {
-      const rows = scope === 'today' ? getTodayScans() : scans;
-      if (!rows.length) {
-        showToast('No scans to export', 'info');
-        return;
-      }
-
-      const headers = ['Scan ID', 'Date', 'Time', 'Barcode', 'Item Name', 'Qty'];
-      const lines = [headers.join(',')];
-      rows.forEach(r => {
-        const name = (lookupProductName(r.barcode) || r.itemName || '').replace(/"/g, '""');
-        lines.push([`"${r.id}"`, `"${r.dateKey}"`, `"${formatTimeShort(r.timestamp)}"`, `"${r.barcode}"`, `"${name}"`, r.qty || 1].join(','));
-      });
-
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const dateStr = getLocalDateKey();
-      a.download = scope === 'today' ? `greenbroad-sales-${dateStr}.csv` : `greenbroad-sales-all-${dateStr}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Downloaded ${rows.length} scan(s)`);
-    }
-
-    function copyDailySummary() {
-      const todayRows = getTodayScans();
-      if (!todayRows.length) {
-        showToast('No sales logged today yet', 'info');
-        return;
-      }
-
-      const grouped = {};
-      todayRows.forEach(r => {
-        if (!grouped[r.barcode]) {
-          grouped[r.barcode] = {
-            barcode: r.barcode,
-            name: lookupProductName(r.barcode) || r.itemName || 'Unlisted Item',
-            qty: 0
-          };
-        }
-        grouped[r.barcode].qty += (r.qty || 1);
-      });
-
-      const totalUnits = todayRows.reduce((s, r) => s + (r.qty || 1), 0);
-      const lines = [
-        `Greenbroad Smoke Shop — Daily Sales (${getLocalDateKey()})`,
-        `Total Units Sold: ${totalUnits}`,
-        '-----------------------------------'
-      ];
-      Object.values(grouped).forEach(item => {
-        lines.push(`${item.name} [${item.barcode}] x${item.qty}`);
-      });
-
-      const textarea = document.createElement('textarea');
-      textarea.value = lines.join('\n');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Daily summary copied!');
-      } catch (e) {
-        showToast('Could not copy summary', 'error');
-      }
-      document.body.removeChild(textarea);
-    }
-
-    function setCooldown(ms) {
+    function updateCooldownSlider(val) {
+      const ms = parseInt(val, 10) || 1500;
       settings.cooldownMs = ms;
       saveSettings();
-      updateSettingsUI();
-      showToast(`Cooldown set to ${(ms / 1000).toFixed(1)}s`, 'info');
-    }
-
-    function addCatalogItem(e) {
-      e.preventDefault();
-      const code = document.getElementById('catBarcodeInput').value.trim();
-      const name = document.getElementById('catNameInput').value.trim();
-      if (!code || !name) return;
-      catalog[code] = name;
-      saveCatalog();
-      document.getElementById('catBarcodeInput').value = '';
-      document.getElementById('catNameInput').value = '';
-      renderCatalogList();
-      updateLastScannedCard();
-      showToast('Item added to catalog');
-    }
-
-    function removeCatalogItem(code) {
-      delete catalog[code];
-      saveCatalog();
-      renderCatalogList();
-      updateLastScannedCard();
-    }
-
-    function renderCatalogList() {
-      const keys = Object.keys(catalog);
-      document.getElementById('catalogCountLabel').textContent = keys.length;
-      const listEl = document.getElementById('catalogList');
-
-      if (!keys.length) {
-        listEl.innerHTML = `<p class="text-xs text-mint-muted text-center py-2">No items in catalog yet.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = keys.map(code => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-mint-bg border border-mint-border text-xs">
-          <div class="min-w-0 truncate">
-            <span class="font-semibold text-mint-dark">${escapeHtml(catalog[code])}</span>
-            <span class="block font-mono text-[11px] text-mint-muted">${escapeHtml(code)}</span>
-          </div>
-          <button onclick="removeCatalogItem('${escapeHtml(code)}')" class="text-mint-muted hover:text-rose-500 p-1 shrink-0" aria-label="Remove item">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      `).join('');
-      lucide.createIcons();
+      document.getElementById('cooldownValueLabel').textContent = `${(ms / 1000).toFixed(1)}s`;
     }
 
     function updateSettingsUI() {
       document.getElementById('appsScriptUrlInput').value = settings.appsScriptUrl || '';
       document.getElementById('toggleAutoSync').checked = !!settings.autoSync;
       document.getElementById('toggleBeepSetting').checked = !!settings.soundEnabled;
+      document.getElementById('toggleHapticSetting').checked = !!settings.hapticEnabled;
+      document.getElementById('deviceLabelInput').value = settings.deviceLabel || '';
 
-      document.querySelectorAll('.cooldown-opt').forEach(btn => {
-        const val = parseInt(btn.getAttribute('data-cooldown'), 10);
-        if (val === settings.cooldownMs) {
-          btn.className = 'cooldown-opt py-2 rounded-lg text-xs font-bold bg-mint-primary text-white transition';
-        } else {
-          btn.className = 'cooldown-opt py-2 rounded-lg text-xs font-semibold text-mint-muted hover:text-mint-dark transition';
-        }
-      });
+      document.getElementById('cooldownSlider').value = settings.cooldownMs;
+      document.getElementById('cooldownValueLabel').textContent = `${(settings.cooldownMs / 1000).toFixed(1)}s`;
 
-      if (settings.pinChanged) {
-        document.getElementById('pinStatusNote').textContent = 'Required to delete scans or clear history. Your custom 4-digit Manager PIN is active.';
+      const connStatus = document.getElementById('settingsConnStatus');
+      if (settings.appsScriptUrl) {
+        connStatus.textContent = `Connected • ${Object.keys(catalog).length} items`;
+        connStatus.className = 'text-[11px] font-semibold text-pos-primary';
+      } else {
+        connStatus.textContent = 'Not connected';
+        connStatus.className = 'text-[11px] font-semibold text-pos-muted';
       }
 
-      renderCatalogList();
-      updateHeaderAndStats();
+      if (settings.pinChanged) {
+        document.getElementById('pinStatusNote').textContent = 'Required to delete sales or clear history. Custom Manager PIN active.';
+      }
+    }
+
+    function triggerDownload(filename, content) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSalesCSV() {
+      if (!scans.length) {
+        showToast('No sales to export', 'info');
+        return;
+      }
+      const lines = ['Barcode,Item Name,Category,Unit Price,Qty,Line Total,Timestamp,Sync Status'];
+      scans.forEach(r => {
+        const live = lookupCatalog(r.barcode);
+        const name = (live ? live.name : (r.itemName || 'Unlisted Item')).replace(/"/g, '""');
+        const cat = (live ? live.category : (r.category || '')).replace(/"/g, '""');
+        const price = live ? live.retailPrice : parseNum(r.unitPrice);
+        const qty = r.qty || 1;
+        lines.push([
+          `"${r.barcode}"`,
+          `"${name}"`,
+          `"${cat}"`,
+          price !== null ? price.toFixed(2) : '',
+          qty,
+          price !== null ? (price * qty).toFixed(2) : '',
+          `"${r.timestamp}"`,
+          `"${r.syncStatus}"`
+        ].join(','));
+      });
+      triggerDownload(`greenbroad-sales-${getLocalDateKey()}.csv`, lines.join('\n'));
+      showToast(`Exported ${scans.length} sales`);
+    }
+
+    function exportCatalogCSV() {
+      const items = Object.values(catalog);
+      if (!items.length) {
+        showToast('Catalog is empty', 'info');
+        return;
+      }
+      const lines = ['Barcode,Item Name,Category,Bought Cost,Sales Price,Current Stock,Reorder Level'];
+      items.forEach(it => {
+        lines.push([
+          `"${it.barcode}"`,
+          `"${(it.name || '').replace(/"/g, '""')}"`,
+          `"${(it.category || '').replace(/"/g, '""')}"`,
+          it.unitCost ?? '',
+          it.retailPrice ?? '',
+          it.currentStock ?? 0,
+          it.reorderLevel ?? 5
+        ].join(','));
+      });
+      triggerDownload(`greenbroad-catalog-${getLocalDateKey()}.csv`, lines.join('\n'));
+      showToast(`Exported ${items.length} items`);
     }
 
     // =========================================================================
-    // 13. BOOTSTRAP
+    // 12. BOOTSTRAP
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initDecoders();
+      const fromTeamQr = checkUrlScriptParam();
+      mountCameraToTab('scan');
+
       if (scans.length > 0) lastScannedRecord = scans[0];
       updateLastScannedCard();
       updateSettingsUI();
-      updateHeaderAndStats();
+      updateAllUI();
       lucide.createIcons();
+
+      if (settings.appsScriptUrl) {
+        refreshCatalogFromSheet(fromTeamQr);
+      }
     });
   </script>
 </body>
