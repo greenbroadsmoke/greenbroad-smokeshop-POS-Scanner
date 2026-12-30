@@ -514,6 +514,17 @@
           </button>
         </div>
 
+        <!-- Catalog Filter Chips (All vs Needs Price) -->
+        <div class="flex items-center gap-2">
+          <button id="catFilterAllBtn" onclick="setCatalogFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pos-primary text-white transition shadow-sm">
+            All Items
+          </button>
+          <button id="catFilterNeedsPriceBtn" onclick="setCatalogFilter('needs_price')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-pos-border text-pos-muted hover:text-pos-ink transition shadow-sm flex items-center gap-1.5">
+            <span>Needs Price</span>
+            <span id="needsPriceCountPill" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">0</span>
+          </button>
+        </div>
+
         <div id="catalogListContainer" class="space-y-2.5"></div>
       </div>
     </section>
@@ -550,25 +561,25 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button onclick="saveAndSyncCatalog()" class="py-2.5 px-3.5 rounded-xl bg-pos-primary hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm shadow-pos-primary/20">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Test & Sync Catalog</span>
+            <span>Save & Sync Catalog</span>
           </button>
 
-          <button onclick="retryOfflineQueue(true)" class="py-2.5 px-3.5 rounded-xl bg-pos-soft border border-pos-border text-pos-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <button onclick="retryOfflineQueue(true)" class="py-2.5 px-3.5 rounded-xl bg-pos-soft border border-pos-border hover:bg-pos-pill text-pos-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
             <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
             <span id="syncQueueBtnText">Retry Queue Now (0)</span>
           </button>
         </div>
       </div>
 
-      <!-- 2. Multi-Device Team Setup QR Code -->
+      <!-- 2. Multi-Device Team Setup QR -->
       <div class="rounded-2xl bg-white border border-pos-border p-4 shadow-sm space-y-3">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-xl bg-pos-soft border border-pos-border flex items-center justify-center text-pos-primary">
-            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <i data-lucide="users" class="w-4 h-4"></i>
           </div>
           <div>
-            <h2 class="text-sm font-extrabold text-pos-ink">Multi-Device Team Setup QR</h2>
-            <p class="text-[11px] text-pos-muted">Connect 4–5 teammates' iPhones in 2 seconds</p>
+            <h2 class="text-sm font-extrabold text-pos-ink">Multi-Device Team Setup</h2>
+            <p class="text-[11px] text-pos-muted">Connect 4–5 phones to count together</p>
           </div>
         </div>
 
@@ -755,36 +766,66 @@
 
       <!-- Form -->
       <form id="countItemForm" onsubmit="submitCountItem(event)" class="space-y-3.5">
-        <!-- Quantity Section (Always visible, top focus for existing items) -->
+        <!-- Quantity & Smart Inline Sales Price Section -->
         <div id="countQtyBlock" class="rounded-2xl bg-pos-bg border border-pos-border p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <label for="countQtyInput" class="text-xs font-extrabold text-pos-ink uppercase tracking-wider">Quantity Counted</label>
-            <div id="countModeToggleWrap" class="hidden inline-flex p-0.5 rounded-xl bg-white border border-pos-border">
-              <button type="button" id="btnCountModeAdd" onclick="setCountQtyMode('add')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-pos-primary text-white transition">
-                Add (+)
-              </button>
-              <button type="button" id="btnCountModeSet" onclick="setCountQtyMode('set')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pos-muted transition">
-                Set Exact (=)
-              </button>
+            <div class="flex items-center gap-1.5">
+              <!-- Shown when recognized item ALREADY has a Sales Price -->
+              <span id="inlineExistingPriceBadge" class="hidden px-2 py-0.5 rounded-lg bg-pos-pill text-pos-primary font-mono text-xs font-extrabold">
+                $0.00
+              </span>
+              <div id="countModeToggleWrap" class="hidden inline-flex p-0.5 rounded-xl bg-white border border-pos-border">
+                <button type="button" id="btnCountModeAdd" onclick="setCountQtyMode('add')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-pos-primary text-white transition">
+                  Add (+)
+                </button>
+                <button type="button" id="btnCountModeSet" onclick="setCountQtyMode('set')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-pos-muted transition">
+                  Set Exact (=)
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="adjustCountQty(-1)" class="w-12 h-12 rounded-xl bg-white border border-pos-border text-pos-ink font-black text-xl flex items-center justify-center active:scale-95 transition shadow-sm">
-              −
-            </button>
-            <input
-              id="countQtyInput"
-              type="number"
-              min="0"
-              step="1"
-              required
-              value="1"
-              class="flex-1 h-12 text-center rounded-xl bg-white border-2 border-pos-primary/40 text-2xl font-black font-mono text-pos-ink focus:outline-none focus:border-pos-primary"
-            />
-            <button type="button" onclick="adjustCountQty(1)" class="w-12 h-12 rounded-xl bg-white border border-pos-border text-pos-primary font-black text-xl flex items-center justify-center active:scale-95 transition shadow-sm">
-              +
-            </button>
+          <!-- Side-by-side grid when inline price is shown; single column otherwise -->
+          <div id="qtyPriceGrid" class="grid grid-cols-1 gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustCountQty(-1)" class="w-11 h-12 rounded-xl bg-white border border-pos-border text-pos-ink font-black text-xl flex items-center justify-center active:scale-95 transition shadow-sm shrink-0">
+                −
+              </button>
+              <input
+                id="countQtyInput"
+                type="number"
+                min="0"
+                step="1"
+                required
+                value="1"
+                class="w-full min-w-0 h-12 text-center rounded-xl bg-white border-2 border-pos-primary/40 text-2xl font-black font-mono text-pos-ink focus:outline-none focus:border-pos-primary"
+              />
+              <button type="button" onclick="adjustCountQty(1)" class="w-11 h-12 rounded-xl bg-white border border-pos-border text-pos-primary font-black text-xl flex items-center justify-center active:scale-95 transition shadow-sm shrink-0">
+                +
+              </button>
+            </div>
+
+            <!-- Smart Inline Sales Price Field (auto-shown when recognized item has NO price set) -->
+            <div id="inlinePriceWrap" class="hidden flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1">
+                <label for="countInlinePriceInput" class="text-[11px] font-extrabold text-pos-ink">Sales Price ($)</label>
+                <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase tracking-wider">No price set</span>
+              </div>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-pos-muted font-mono font-bold text-base">$</span>
+                <input
+                  id="countInlinePriceInput"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  oninput="syncInlinePriceToDetails(this.value)"
+                  class="w-full h-12 pl-7 pr-2.5 rounded-xl bg-white border-2 border-amber-400 text-xl font-black font-mono text-pos-ink placeholder-pos-muted/50 focus:outline-none focus:border-pos-primary"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -858,7 +899,7 @@
 
         <button id="btnSubmitCount" type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-pos-primary hover:bg-green-700 text-white font-extrabold text-sm shadow-md shadow-pos-primary/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
           <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          <span>Save to Google Sheet</span>
+          <span>Save Count to Sheet</span>
         </button>
       </form>
     </div>
@@ -957,35 +998,43 @@
     // 1. ZERO-SAMPLE-DATA STATE & PERSISTENCE
     // =========================================================================
     const STORAGE_KEYS = {
-      SCANS: 'gb_pos_v4_scans',
-      CATALOG: 'gb_pos_v4_catalog',
-      SETTINGS: 'gb_pos_v4_settings',
-      QUEUE: 'gb_pos_v4_offline_queue',
-      COUNT_SESSION: 'gb_pos_v4_count_session'
+      SCRIPT_URL: 'gb_pos_script_url',
+      AUTO_SYNC: 'gb_pos_auto_sync',
+      CATALOG: 'gb_pos_catalog',
+      SALES: 'gb_pos_sales',
+      QUEUE: 'gb_pos_queue',
+      PIN: 'gb_pos_pin',
+      COOLDOWN: 'gb_pos_cooldown',
+      DEVICE: 'gb_pos_device',
+      PREFS: 'gb_pos_prefs',
+      COUNT_SESSION: 'gb_pos_count_session'
     };
 
-    const DEFAULT_SETTINGS = {
-      pin: '1234',
-      pinChanged: false,
-      soundEnabled: true,
-      hapticEnabled: true,
-      cooldownMs: 1500,
-      appsScriptUrl: '',
-      autoSync: false,
-      deviceLabel: ''
-    };
+    const savedPrefs = loadJSON(STORAGE_KEYS.PREFS, {});
+    const storedPin = localStorage.getItem(STORAGE_KEYS.PIN);
 
     // Completely empty on first load — ZERO sample data
-    let scans = loadJSON(STORAGE_KEYS.SCANS, []);
+    let scans = loadJSON(STORAGE_KEYS.SALES, []);
     let catalog = loadJSON(STORAGE_KEYS.CATALOG, {});
-    let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.SETTINGS, {}) };
     let offlineQueue = loadJSON(STORAGE_KEYS.QUEUE, []);
     let countSession = loadJSON(STORAGE_KEYS.COUNT_SESSION, []);
+
+    let settings = {
+      pin: storedPin || '1234',
+      pinChanged: !!savedPrefs.pinChanged || (!!storedPin && storedPin !== '1234'),
+      soundEnabled: savedPrefs.soundEnabled !== undefined ? !!savedPrefs.soundEnabled : true,
+      hapticEnabled: savedPrefs.hapticEnabled !== undefined ? !!savedPrefs.hapticEnabled : true,
+      cooldownMs: parseInt(localStorage.getItem(STORAGE_KEYS.COOLDOWN), 10) || 1500,
+      appsScriptUrl: localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '',
+      autoSync: localStorage.getItem(STORAGE_KEYS.AUTO_SYNC) === 'true',
+      deviceLabel: localStorage.getItem(STORAGE_KEYS.DEVICE) || ''
+    };
 
     let currentTab = 'scan';
     let scanMode = 'sale'; // 'sale' | 'price_check'
     let historySubTab = 'sales'; // 'sales' | 'catalog'
     let historyFilter = 'today'; // 'today' | 'all'
+    let catalogFilter = 'all'; // 'all' | 'needs_price'
     let lastScannedRecord = null;
     let isCooldownActive = false;
     let cooldownTimeout = null;
@@ -1027,11 +1076,24 @@
       }
     }
 
-    function saveScans() { try { localStorage.setItem(STORAGE_KEYS.SCANS, JSON.stringify(scans)); } catch (e) {} }
+    function saveScans() { try { localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(scans)); } catch (e) {} }
     function saveCatalog() { try { localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog)); } catch (e) {} }
-    function saveSettings() { try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch (e) {} }
     function saveQueue() { try { localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(offlineQueue)); } catch (e) {} }
     function saveCountSession() { try { localStorage.setItem(STORAGE_KEYS.COUNT_SESSION, JSON.stringify(countSession)); } catch (e) {} }
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, settings.appsScriptUrl || '');
+        localStorage.setItem(STORAGE_KEYS.AUTO_SYNC, settings.autoSync ? 'true' : 'false');
+        localStorage.setItem(STORAGE_KEYS.PIN, settings.pin || '1234');
+        localStorage.setItem(STORAGE_KEYS.COOLDOWN, String(settings.cooldownMs || 1500));
+        localStorage.setItem(STORAGE_KEYS.DEVICE, settings.deviceLabel || '');
+        localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({
+          pinChanged: !!settings.pinChanged,
+          soundEnabled: !!settings.soundEnabled,
+          hapticEnabled: !!settings.hapticEnabled
+        }));
+      } catch (e) {}
+    }
 
     function getLocalDateKey(isoStr) {
       const d = isoStr ? new Date(isoStr) : new Date();
@@ -1103,7 +1165,7 @@
     }
 
     // =========================================================================
-    // 3. AUDIO BEEPS & HAPTICS
+    // 3. AUDIO BEEP & HAPTICS
     // =========================================================================
     function unlockAudio() {
       try {
@@ -1226,21 +1288,29 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        if (data && data.status === 'ok' && Array.isArray(data.items)) {
+        const rawItems = Array.isArray(data && data.catalog)
+          ? data.catalog
+          : Array.isArray(data && data.items)
+          ? data.items
+          : null;
+
+        if (data && data.status === 'ok' && rawItems) {
           const nextCatalog = {};
-          data.items.forEach(it => {
+          rawItems.forEach(it => {
             if (!it || !it.barcode) return;
             const code = String(it.barcode).trim();
             if (!code) return;
+            const rawRetail = parseNum(it.retailPrice ?? it.price);
+            const rawCost = parseNum(it.unitCost ?? it.cost);
             nextCatalog[code] = {
               barcode: code,
-              name: String(it.name || '').trim() || 'Unnamed Item',
+              name: String(it.name || it.itemName || '').trim() || 'Unnamed Item',
               category: String(it.category || '').trim() || 'General',
               startingStock: parseNum(it.startingStock) ?? 0,
-              currentStock: parseNum(it.currentStock) ?? 0,
+              currentStock: parseNum(it.currentStock ?? it.stock) ?? 0,
               reorderLevel: parseNum(it.reorderLevel) ?? 5,
-              unitCost: parseNum(it.unitCost),
-              retailPrice: parseNum(it.retailPrice)
+              unitCost: rawCost !== null && rawCost > 0 ? rawCost : null,
+              retailPrice: rawRetail !== null && rawRetail > 0 ? rawRetail : null
             };
           });
 
@@ -1272,7 +1342,7 @@
 
       if (showFeedback) showToast(`Syncing ${offlineQueue.length} queued item(s)...`, 'info');
       try {
-        await postToAppsScript({ action: 'batch', entries: offlineQueue });
+        await postToAppsScript({ action: 'batch', items: offlineQueue, entries: offlineQueue });
 
         // Mark matching local sales as synced
         const syncedSaleIds = new Set(offlineQueue.filter(e => e._localSaleId).map(e => e._localSaleId));
@@ -1297,7 +1367,7 @@
     function checkUrlScriptParam() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const scriptUrl = params.get('script');
+        const scriptUrl = params.get('script') || params.get('url');
         if (!scriptUrl) return false;
 
         const trimmed = scriptUrl.trim();
@@ -2093,8 +2163,13 @@
       const recCard = document.getElementById('recognizedItemCard');
       const detailsWrap = document.getElementById('countDetailsFields');
       const modeToggleWrap = document.getElementById('countModeToggleWrap');
+      const qtyPriceGrid = document.getElementById('qtyPriceGrid');
+      const inlinePriceWrap = document.getElementById('inlinePriceWrap');
+      const inlinePriceInput = document.getElementById('countInlinePriceInput');
+      const existingPriceBadge = document.getElementById('inlineExistingPriceBadge');
 
       document.getElementById('countQtyInput').value = 1;
+      inlinePriceInput.value = '';
 
       if (activeCountIsNew) {
         badge.textContent = 'New Item — First-Time Setup';
@@ -2102,6 +2177,9 @@
         recCard.classList.add('hidden');
         modeToggleWrap.classList.add('hidden');
         detailsWrap.classList.remove('hidden');
+        inlinePriceWrap.classList.add('hidden');
+        existingPriceBadge.classList.add('hidden');
+        qtyPriceGrid.className = 'grid grid-cols-1 gap-2.5';
 
         document.getElementById('countNameInput').value = '';
         document.getElementById('countCategoryInput').value = 'Cigarettes';
@@ -2109,6 +2187,8 @@
         document.getElementById('countPriceInput').value = '';
         document.getElementById('countReorderInput').value = 5;
       } else {
+        const hasPrice = existing.retailPrice !== null && Number(existing.retailPrice) > 0;
+
         badge.textContent = 'Item Recognized — Details Remembered!';
         badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-pos-pill text-pos-primary';
         recCard.classList.remove('hidden');
@@ -2122,11 +2202,23 @@
         document.getElementById('recItemCost').textContent = formatMoney(existing.unitCost, 'Not set');
         document.getElementById('recItemPrice').textContent = formatMoney(existing.retailPrice, 'Not set');
 
-        // Pre-populate hidden edit fields
+        // Smart Inline Price Field: show side-by-side next to Quantity if missing sales price
+        if (!hasPrice) {
+          qtyPriceGrid.className = 'grid grid-cols-2 gap-2.5 items-end';
+          inlinePriceWrap.classList.remove('hidden');
+          existingPriceBadge.classList.add('hidden');
+        } else {
+          qtyPriceGrid.className = 'grid grid-cols-1 gap-2.5';
+          inlinePriceWrap.classList.add('hidden');
+          existingPriceBadge.textContent = `$${Number(existing.retailPrice).toFixed(2)}`;
+          existingPriceBadge.classList.remove('hidden');
+        }
+
+        // Pre-populate hidden edit fields (leave blank if not set so we never wipe existing sheet values)
         document.getElementById('countNameInput').value = existing.name || '';
         document.getElementById('countCategoryInput').value = existing.category || 'Cigarettes';
-        document.getElementById('countCostInput').value = existing.unitCost ?? '';
-        document.getElementById('countPriceInput').value = existing.retailPrice ?? '';
+        document.getElementById('countCostInput').value = existing.unitCost !== null && existing.unitCost > 0 ? existing.unitCost : '';
+        document.getElementById('countPriceInput').value = hasPrice ? existing.retailPrice : '';
         document.getElementById('countReorderInput').value = existing.reorderLevel ?? 5;
         setCountQtyMode('add');
       }
@@ -2142,6 +2234,10 @@
           qtyEl.select();
         }
       }, 120);
+    }
+
+    function syncInlinePriceToDetails(val) {
+      document.getElementById('countPriceInput').value = val;
     }
 
     function closeCountModal() {
@@ -2180,8 +2276,14 @@
       const barcode = activeCountBarcode;
       const name = document.getElementById('countNameInput').value.trim();
       const category = document.getElementById('countCategoryInput').value;
-      const unitCost = parseNum(document.getElementById('countCostInput').value);
-      const retailPrice = parseNum(document.getElementById('countPriceInput').value);
+      const rawCostStr = document.getElementById('countCostInput').value.trim();
+      const inlinePriceVisible = !document.getElementById('inlinePriceWrap').classList.contains('hidden');
+      const inlinePriceStr = document.getElementById('countInlinePriceInput').value.trim();
+      const detailsPriceStr = document.getElementById('countPriceInput').value.trim();
+      const rawPriceStr = (inlinePriceVisible && inlinePriceStr !== '') ? inlinePriceStr : detailsPriceStr;
+
+      const unitCost = rawCostStr !== '' ? parseNum(rawCostStr) : null;
+      const retailPrice = rawPriceStr !== '' ? parseNum(rawPriceStr) : null;
       const qty = parseInt(document.getElementById('countQtyInput').value, 10) || 0;
       const reorderLevel = parseInt(document.getElementById('countReorderInput').value, 10);
       const countMode = activeCountIsNew ? 'set' : activeCountMode;
@@ -2191,22 +2293,26 @@
         return;
       }
 
+      // Send "" for untouched optional fields so Apps Script never wipes existing values
       const payload = {
-        action: 'initial_count',
+        action: 'upsert_inventory',
         barcode,
         name,
         category,
-        unitCost: unitCost ?? '',
-        retailPrice: retailPrice ?? '',
+        unitCost: unitCost !== null ? unitCost : '',
+        retailPrice: retailPrice !== null ? retailPrice : '',
         qty,
         countMode,
         reorderLevel: Number.isFinite(reorderLevel) ? reorderLevel : 5,
-        deviceLabel: settings.deviceLabel || 'Counter Device'
+        device: settings.deviceLabel || 'Counter Device'
       };
 
-      // Optimistic local catalog update
+      // Optimistic local catalog update (preserve existing cost/price if left blank)
       const prev = lookupCatalog(barcode);
       const optimisticStock = countMode === 'add' ? ((prev ? prev.currentStock : 0) + qty) : qty;
+      const finalCost = unitCost !== null ? unitCost : (prev ? prev.unitCost : null);
+      const finalPrice = retailPrice !== null ? retailPrice : (prev ? prev.retailPrice : null);
+
       catalog[barcode] = {
         barcode,
         name,
@@ -2214,8 +2320,8 @@
         startingStock: optimisticStock,
         currentStock: optimisticStock,
         reorderLevel: payload.reorderLevel,
-        unitCost: unitCost,
-        retailPrice: retailPrice
+        unitCost: finalCost,
+        retailPrice: finalPrice
       };
       saveCatalog();
 
@@ -2226,6 +2332,7 @@
         name,
         category,
         qty,
+        retailPrice: finalPrice,
         countMode,
         updatedStock: optimisticStock,
         syncStatus: settings.appsScriptUrl ? 'pending' : 'local'
@@ -2283,6 +2390,7 @@
       container.innerHTML = countSession.slice(0, 30).map(entry => {
         const dotColor = entry.syncStatus === 'synced' ? 'bg-pos-bright' : entry.syncStatus === 'pending' ? 'bg-amber-400' : 'bg-slate-300';
         const badgeText = entry.countMode === 'add' ? `+${entry.qty}` : `=${entry.qty}`;
+        const priceTag = entry.retailPrice !== null && entry.retailPrice !== undefined ? ` • $${Number(entry.retailPrice).toFixed(2)}` : '';
         return `
           <div class="rounded-2xl bg-white border border-pos-border p-3 shadow-sm flex items-center justify-between gap-2.5">
             <div class="min-w-0 flex-1">
@@ -2290,7 +2398,7 @@
                 <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
                 <p class="text-sm font-extrabold text-pos-ink truncate">${escapeHtml(entry.name)}</p>
               </div>
-              <p class="font-mono text-[11px] text-pos-muted pl-4 mt-0.5">${escapeHtml(entry.barcode)} • ${formatTimeShort(entry.timestamp)}</p>
+              <p class="font-mono text-[11px] text-pos-muted pl-4 mt-0.5">${escapeHtml(entry.barcode)} • ${formatTimeShort(entry.timestamp)}${priceTag}</p>
             </div>
             <div class="text-right shrink-0">
               <span class="inline-block px-2 py-0.5 rounded-lg bg-pos-pill text-pos-primary font-mono text-xs font-extrabold">${badgeText}</span>
@@ -2513,14 +2621,39 @@
       renderInventoryCatalog();
     }
 
+    function setCatalogFilter(mode) {
+      catalogFilter = mode;
+      const allBtn = document.getElementById('catFilterAllBtn');
+      const needsBtn = document.getElementById('catFilterNeedsPriceBtn');
+      if (mode === 'all') {
+        allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pos-primary text-white transition shadow-sm';
+        needsBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-pos-border text-pos-muted hover:text-pos-ink transition shadow-sm flex items-center gap-1.5';
+      } else {
+        needsBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white transition shadow-sm flex items-center gap-1.5';
+        allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-pos-border text-pos-muted hover:text-pos-ink transition shadow-sm';
+      }
+      renderInventoryCatalog();
+    }
+
+    function openCatalogItemInCount(barcode) {
+      switchTab('count');
+      openCountModal(barcode);
+    }
+
     function renderInventoryCatalog() {
       const allItems = Object.values(catalog);
+      const needsPriceCount = allItems.filter(it => !it.retailPrice || Number(it.retailPrice) <= 0).length;
       document.getElementById('catalogSubLabel').textContent = `${allItems.length} ${allItems.length === 1 ? 'item' : 'items'} in Master Inventory`;
+      const needsPill = document.getElementById('needsPriceCountPill');
+      if (needsPill) needsPill.textContent = needsPriceCount;
 
       const query = (document.getElementById('catalogSearchInput').value || '').trim().toLowerCase();
       document.getElementById('btnClearCatalogSearch').classList.toggle('hidden', !query);
 
       let items = allItems;
+      if (catalogFilter === 'needs_price') {
+        items = items.filter(it => !it.retailPrice || Number(it.retailPrice) <= 0);
+      }
       if (query) {
         items = items.filter(it =>
           (it.name || '').toLowerCase().includes(query) ||
@@ -2548,7 +2681,7 @@
       if (!items.length) {
         container.innerHTML = `
           <div class="rounded-2xl bg-white border border-pos-border p-6 text-center shadow-sm">
-            <p class="text-sm font-bold text-pos-ink">No matching items</p>
+            <p class="text-sm font-bold text-pos-ink">${catalogFilter === 'needs_price' ? 'All items have prices set!' : 'No matching items'}</p>
           </div>
         `;
         return;
@@ -2557,6 +2690,7 @@
       container.innerHTML = items.map(it => {
         const stock = it.currentStock ?? 0;
         const reorder = it.reorderLevel ?? 5;
+        const hasPrice = it.retailPrice !== null && Number(it.retailPrice) > 0;
         const stockCls = stock <= 0
           ? 'bg-rose-100 text-rose-700'
           : stock <= reorder
@@ -2564,7 +2698,7 @@
           : 'bg-pos-pill text-pos-primary';
 
         return `
-          <div class="rounded-2xl bg-white border border-pos-border p-3.5 shadow-sm flex items-center justify-between gap-3">
+          <button type="button" onclick="openCatalogItemInCount('${escapeHtml(it.barcode)}')" class="w-full text-left rounded-2xl bg-white border border-pos-border hover:border-pos-primary/60 p-3.5 shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition">
             <div class="min-w-0 flex-1">
               <p class="text-sm font-extrabold text-pos-ink truncate">${escapeHtml(it.name)}</p>
               <div class="flex items-center flex-wrap gap-1.5 mt-1">
@@ -2574,9 +2708,13 @@
               <p class="font-mono text-[11px] text-pos-muted mt-1">${escapeHtml(it.barcode)} • Cost: ${formatMoney(it.unitCost, '--')}</p>
             </div>
             <div class="text-right shrink-0">
-              <span class="block font-mono text-lg font-black text-pos-primary">${formatMoney(it.retailPrice, '--')}</span>
+              ${hasPrice
+                ? `<span class="block font-mono text-lg font-black text-pos-primary">$${Number(it.retailPrice).toFixed(2)}</span>`
+                : `<span class="inline-block px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold">Needs Price</span>`
+              }
+              <span class="block text-[10px] text-pos-muted font-semibold mt-0.5">Tap to count</span>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
     }
