@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Greenbroad Smoke Shop — Daily Operations Dashboard</title>
+
+  <!-- iOS / Mobile PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GB Dashboard" />
+  <meta name="theme-color" content="#F4F9F5" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gb: {
+              bg: '#F4F9F5',
+              card: '#FFFFFF',
+              border: '#DCECE1',
+              soft: '#F0FDF4',
+              pill: '#DCFCE7',
+              primary: '#16A34A',
+              deep: '#065F46',
+              ink: '#0F172A',
+              muted: '#64748B'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #F4F9F5;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F4F9F5; }
+    ::-webkit-scrollbar-thumb { background: #C2DEC9; border-radius: 9999px; }
+
+    .task-done-text {
+      text-decoration: line-through;
+      color: #94A3B8;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-gb-pill selection:text-gb-ink">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gb-border px-4 py-3 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + Live Date -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gb-deep to-gb-primary flex items-center justify-center text-white font-black text-sm shadow-sm shrink-0">
+          GB
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-gb-ink tracking-tight truncate">
+              Greenbroad Daily Dashboard
+            </h1>
+            <span id="liveModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 shrink-0">
+              Preview Data
+            </span>
+          </div>
+          <p id="headerDateLine" class="text-xs font-medium text-gb-muted truncate">
+            Loading date...
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Actions: Sync Status + Refresh + Connect Sheet -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="lastSyncedLabel" class="hidden md:inline-block text-[11px] font-mono font-semibold text-gb-muted mr-1">
+          Not synced
+        </span>
+
+        <button
+          id="btnRefreshData"
+          type="button"
+          onclick="syncFromGoogleSheet(true)"
+          class="px-3 py-2 rounded-xl bg-gb-soft border border-gb-border hover:bg-gb-pill text-gb-deep font-bold text-xs flex items-center gap-1.5 active:scale-95 transition"
+        >
+          <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Refresh</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openConnectModal()"
+          class="px-3.5 py-2 rounded-xl bg-gb-primary hover:bg-green-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition"
+        >
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>
+          <span>Sheet Link</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DASHBOARD CONTENT ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- PREVIEW BANNER (Hidden once connected to Google Sheets) -->
+    <div id="previewNoticeBanner" class="rounded-2xl bg-white border-2 border-amber-300 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="text-xs text-gb-ink leading-relaxed">
+          <span class="font-extrabold">Preview Mode Active:</span> Showing sample Greenbroad stock levels so you can see how priority sorting works. Connect your Google Sheet <code class="font-mono bg-gb-bg px-1.5 py-0.5 rounded">/exec</code> URL to load your live inventory daily.
+        </div>
+      </div>
+      <button
+        type="button"
+        onclick="openConnectModal()"
+        class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs active:scale-95 transition"
+      >
+        Connect Live Sheet
+      </button>
+    </div>
+
+    <!-- SATURDAY RESTOCK SCHEDULE BANNER (Day-Aware) -->
+    <div id="saturdayBanner" class="rounded-2xl bg-gradient-to-r from-gb-deep to-emerald-700 text-white px-5 py-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+          <i id="satBannerIcon" data-lucide="calendar-clock" class="w-6 h-6 text-emerald-200"></i>
+        </div>
+        <div>
+          <p id="satBannerEyebrow" class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-emerald-200">
+            Weekly Restock Schedule
+          </p>
+          <h2 id="satBannerTitle" class="text-base sm:text-lg font-black tracking-tight">
+            Saturday Restock Countdown
+          </h2>
+          <p id="satBannerSub" class="text-xs text-emerald-100/90 mt-0.5">
+            Keep your Buy List ready for Saturday's distributor run.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="copyPriorityBuyList()"
+        class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-gb-deep hover:bg-emerald-50 font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-2"
+      >
+        <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+        <span>Copy Buy List</span>
+      </button>
+    </div>
+
+    <!-- TOP KPI STRIP (ZERO DOLLAR AMOUNTS — OPERATIONS ONLY) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Out of Stock -->
+      <div class="rounded-2xl bg-white border border-gb-border p-4 shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Out of Stock</p>
+          <p id="kpiOutOfStock" class="text-3xl font-black font-mono text-gb-ink mt-1">0</p>
+          <p class="text-[11px] text-gb-muted mt-0.5">Needs urgent restock</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <!-- Low Stock -->
+      <div class="rounded-2xl bg-white border border-gb-border p-4 shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">Low Stock</p>
+          <p id="kpiLowStock" class="text-3xl font-black font-mono text-gb-ink mt-1">0</p>
+          <p class="text-[11px] text-gb-muted mt-0.5">At or below reorder</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="trending-down" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <!-- Vape Shelf Health -->
+      <div class="rounded-2xl bg-white border border-gb-border p-4 shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-gb-primary">Vape Shelf Health</p>
+          <p id="kpiVapeHealth" class="text-3xl font-black font-mono text-gb-ink mt-1">100%</p>
+          <p id="kpiVapeSub" class="text-[11px] text-gb-muted mt-0.5">0 vapes need restock</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center shrink-0">
+          <i data-lucide="wind" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <!-- Today's To-Do Progress -->
+      <div class="rounded-2xl bg-white border border-gb-border p-4 shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Today's Tasks</p>
+          <p id="kpiTasksDone" class="text-3xl font-black font-mono text-gb-ink mt-1">0/0</p>
+          <p id="kpiTasksSub" class="text-[11px] text-gb-muted mt-0.5">Daily checklist</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+          <i data-lucide="check-square" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN 12-COLUMN BENTO GRID -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- ==================== LEFT COLUMN (7 COLS): PRIORITY LOW STOCK & TOP MOVERS ==================== -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- PRIORITY LOW STOCK / BUY LIST CARD -->
+        <div class="rounded-2xl bg-white border border-gb-border shadow-sm overflow-hidden">
+          <!-- Card Header -->
+          <div class="p-4 sm:p-5 border-b border-gb-border space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-base font-extrabold text-gb-ink">Priority Restock &amp; Low Stock List</h2>
+                  <span id="lowStockTotalPill" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-mono text-xs font-extrabold">0</span>
+                </div>
+                <p class="text-xs text-gb-muted mt-0.5">
+                  Ordered by: <span class="font-bold text-gb-deep">Crossbar → KUMI → Rinnbar → JUUL → Vuse → Cigarettes → Tips</span>, then by <span class="font-bold text-gb-ink">Top Sellers</span>.
+                </p>
+              </div>
+
+              <!-- Sort Mode Switcher -->
+              <div class="inline-flex p-1 rounded-xl bg-gb-bg border border-gb-border">
+                <button
+                  id="sortPriorityBtn"
+                  type="button"
+                  onclick="setRestockSortMode('priority')"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-gb-primary text-white transition"
+                >
+                  Priority Order
+                </button>
+                <button
+                  id="sortVelocityBtn"
+                  type="button"
+                  onclick="setRestockSortMode('velocity')"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gb-muted hover:text-gb-ink transition"
+                >
+                  Most Sold First
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Filter Pills + Search -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                <button data-filter="all" onclick="setRestockFilter('all')" class="restock-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-gb-ink text-white shrink-0 transition">
+                  All Low
+                </button>
+                <button data-filter="vapes" onclick="setRestockFilter('vapes')" class="restock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gb-bg border border-gb-border text-gb-muted hover:text-gb-ink shrink-0 transition">
+                  Vapes Only
+                </button>
+                <button data-filter="cigarettes" onclick="setRestockFilter('cigarettes')" class="restock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gb-bg border border-gb-border text-gb-muted hover:text-gb-ink shrink-0 transition">
+                  Cigarettes
+                </button>
+                <button data-filter="tips" onclick="setRestockFilter('tips')" class="restock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gb-bg border border-gb-border text-gb-muted hover:text-gb-ink shrink-0 transition">
+                  Tips
+                </button>
+                <button data-filter="other" onclick="setRestockFilter('other')" class="restock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gb-bg border border-gb-border text-gb-muted hover:text-gb-ink shrink-0 transition">
+                  Other
+                </button>
+              </div>
+
+              <div class="relative flex-1 min-w-[160px]">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-gb-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="restockSearchInput"
+                  type="text"
+                  oninput="renderLowStockList()"
+                  placeholder="Filter low stock..."
+                  class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-gb-bg border border-gb-border text-xs text-gb-ink placeholder-gb-muted/70 focus:outline-none focus:border-gb-primary"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Priority Restock Rows Container -->
+          <div id="lowStockListContainer" class="divide-y divide-gb-border max-h-[620px] overflow-y-auto"></div>
+        </div>
+
+        <!-- TOP MOVERS (UNITS ONLY — ZERO MONEY) -->
+        <div class="rounded-2xl bg-white border border-gb-border p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center">
+                <i data-lucide="flame" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-extrabold text-gb-ink">Fastest Moving Products</h2>
+                <p class="text-[11px] text-gb-muted">Ranked by units sold (no dollar figures)</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-gb-deep bg-gb-pill px-2.5 py-1 rounded-full">Top 8 Movers</span>
+          </div>
+
+          <div id="topMoversList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+      </div>
+
+      <!-- ==================== RIGHT COLUMN (5 COLS): DAILY TO-DO + VAPE SPOTLIGHT + CATEGORY HEALTH ==================== -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- DAILY TO-DO LIST (SATURDAY RESTOCK AWARE) -->
+        <div class="rounded-2xl bg-white border border-gb-border p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center shrink-0">
+                <i data-lucide="list-checks" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-gb-ink">Daily Store To-Do List</h2>
+                <p id="todoDaySubtitle" class="text-[11px] font-semibold text-gb-primary">Auto-resets every morning</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="openWeeklyScheduleModal()"
+                title="View full 7-day schedule"
+                class="px-2.5 py-1.5 rounded-xl bg-gb-soft border border-gb-border text-[11px] font-bold text-gb-deep hover:bg-gb-pill active:scale-95 transition flex items-center gap-1"
+              >
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                <span>Weekly Plan</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="resetTodayChecklist()"
+                title="Reset today's checkmarks"
+                class="px-2.5 py-1.5 rounded-xl bg-gb-bg border border-gb-border text-[11px] font-bold text-gb-muted hover:text-gb-ink active:scale-95 transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2 rounded-full bg-gb-bg overflow-hidden border border-gb-border/60">
+            <div id="todoProgressBar" class="h-full bg-gb-primary rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Checklist Items -->
+          <div id="todoListContainer" class="space-y-2"></div>
+
+          <!-- Add Custom Task for Today -->
+          <form onsubmit="addCustomTodo(event)" class="flex items-center gap-2 pt-1">
+            <input
+              id="customTodoInput"
+              type="text"
+              placeholder="Add a custom task for today..."
+              class="flex-1 px-3 py-2 rounded-xl bg-gb-bg border border-gb-border text-xs text-gb-ink placeholder-gb-muted/70 focus:outline-none focus:border-gb-primary"
+            />
+            <button
+              type="submit"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-gb-primary hover:bg-green-700 text-white font-bold text-xs active:scale-95 transition"
+            >
+              Add
+            </button>
+          </form>
+        </div>
+
+        <!-- VAPE PUSH SPOTLIGHT (TOP 5 PRIORITY BRANDS) -->
+        <div class="rounded-2xl bg-white border border-gb-border p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center shrink-0">
+                <i data-lucide="wind" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-extrabold text-gb-ink">Vape Push Spotlight</h2>
+                <p class="text-[11px] text-gb-muted">Shelf health for your top 5 vape lines</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-gb-pill text-gb-deep text-[10px] font-extrabold uppercase">Priority</span>
+          </div>
+
+          <div id="vapeBrandSpotlightList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- DEPARTMENT STOCK HEALTH -->
+        <div class="rounded-2xl bg-white border border-gb-border p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-extrabold text-gb-ink">Department Stock Health</h2>
+              <p class="text-[11px] text-gb-muted">Percentage of items above reorder level</p>
+            </div>
+          </div>
+
+          <div id="categoryHealthList" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== WEEKLY SCHEDULE PREVIEW MODAL ==================== -->
+  <div id="weeklyScheduleModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white border border-gb-border shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-gb-border flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-gb-ink">Weekly Store To-Do Schedule</h3>
+            <p class="text-xs text-gb-muted">Automatically resets every morning with fresh unchecked tasks</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeWeeklyScheduleModal()" class="w-8 h-8 rounded-full bg-gb-bg text-gb-muted hover:text-gb-ink flex items-center justify-center shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="weeklyScheduleContent" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-gb-bg/50"></div>
+
+      <div class="p-3.5 border-t border-gb-border bg-white flex justify-end">
+        <button
+          type="button"
+          onclick="closeWeeklyScheduleModal()"
+          class="px-5 py-2 rounded-xl bg-gb-primary hover:bg-green-700 text-white font-bold text-xs active:scale-95 transition"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONNECT GOOGLE SHEET MODAL ==================== -->
+  <div id="connectModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gb-border p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center shrink-0">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-gb-ink">Connect Live Google Sheet</h3>
+            <p class="text-xs text-gb-muted">Use the exact same Apps Script URL as your scanner</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeConnectModal()" class="w-8 h-8 rounded-full bg-gb-bg text-gb-muted hover:text-gb-ink flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label for="sheetUrlInput" class="block text-xs font-bold text-gb-ink">Apps Script Web App URL (<code class="font-mono">/exec</code>)</label>
+        <input
+          id="sheetUrlInput"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3 py-2.5 rounded-xl bg-gb-bg border border-gb-border text-xs font-mono text-gb-ink placeholder-gb-muted/60 focus:outline-none focus:border-gb-primary"
+        />
+        <p class="text-[11px] text-gb-muted leading-relaxed">
+          Your dashboard pulls <span class="font-semibold text-gb-ink">Master Inventory</span> stock counts, reorder levels, and units sold automatically—without displaying any dollar amounts.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button
+          type="button"
+          onclick="usePreviewMode()"
+          class="py-2.5 px-3 rounded-xl bg-gb-bg border border-gb-border text-gb-ink font-bold text-xs active:scale-95 transition"
+        >
+          Use Preview Data
+        </button>
+        <button
+          type="button"
+          onclick="saveSheetUrlAndSync()"
+          class="py-2.5 px-3 rounded-xl bg-gb-primary hover:bg-green-700 text-white font-extrabold text-xs shadow-sm active:scale-95 transition"
+        >
+          Save &amp; Sync Live
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2">
+    <div class="px-4 py-2.5 rounded-2xl bg-gb-ink text-white shadow-xl flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
+      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastText">Updated</span>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STORAGE KEYS & PRIORITY RULES
+    // =========================================================================
+    const STORAGE = {
+      // Shares the exact same key as Greenbroad POS Scanner so same-domain hosting auto-connects!
+      SCRIPT_URL: 'gb_pos_script_url',
+      CACHED_ITEMS: 'gb_dash_cached_items',
+      LAST_SYNC: 'gb_dash_last_sync',
+      TODO_STATE: 'gb_dash_todo_state_v1'
+    };
+
+    // Priority order requested by Greenbroad Smoke Shop:
+    // 1. Crossbar, 2. KUMI, 3. Rinnbar, 4. JUUL, 5. Vuse, (5.5 other Vapes),
+    // 6. Cigarettes, 7. Tips, 8. Everything else
+    const PRIORITY_TIERS = [
+      { rank: 1, key: 'crossbar', label: 'Crossbar', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200', group: 'vapes' },
+      { rank: 2, key: 'kumi', label: 'KUMI', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200', group: 'vapes' },
+      { rank: 3, key: 'rinnbar', label: 'Rinnbar', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200', group: 'vapes' },
+      { rank: 4, key: 'juul', label: 'JUUL', badgeClass: 'bg-teal-100 text-teal-900 border-teal-200', group: 'vapes' },
+      { rank: 5, key: 'vuse', label: 'Vuse', badgeClass: 'bg-teal-100 text-teal-900 border-teal-200', group: 'vapes' },
+      { rank: 6, key: 'other_vapes', label: 'Vapes', badgeClass: 'bg-teal-50 text-teal-800 border-teal-200', group: 'vapes' },
+      { rank: 7, key: 'cigarettes', label: 'Cigarettes', badgeClass: 'bg-amber-100 text-amber-900 border-amber-200', group: 'cigarettes' },
+      { rank: 8, key: 'tips', label: 'Tips', badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-200', group: 'tips' },
+      { rank: 9, key: 'other', label: 'Store Stock', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200', group: 'other' }
+    ];
+
+    // Realistic preview dataset using actual Greenbroad catalog products (used ONLY before connecting live Sheet)
+    const PREVIEW_ITEMS = [
+      { barcode: '850071163438', name: 'Crossbar 20K Disposable Vape - Miami Mint Menthol (13mL)', category: 'Vapes', currentStock: 0, reorderLevel: 5, totalSold: 42 },
+      { barcode: '850071163414', name: 'Crossbar 20K Disposable Vape - Blue Razz Ice Menthol (13mL)', category: 'Vapes', currentStock: 2, reorderLevel: 5, totalSold: 36 },
+      { barcode: '850071163377', name: 'Crossbar 20K Disposable Vape - Butterscotch Tobacco (13mL)', category: 'Vapes', currentStock: 9, reorderLevel: 5, totalSold: 14 },
+      { barcode: '850071163766', name: 'KUMI 6 Scenic 50K Disposable Vape - Cool Mint (5%)', category: 'Vapes', currentStock: 1, reorderLevel: 5, totalSold: 38 },
+      { barcode: '850071163858', name: 'KUMI 6 Scenic 50K Disposable Vape - Sour Blue Gummy (5%)', category: 'Vapes', currentStock: 3, reorderLevel: 5, totalSold: 29 },
+      { barcode: '850071163834', name: 'KUMI 6 Scenic 50K Disposable Vape - Grape Rancher (5%)', category: 'Vapes', currentStock: 8, reorderLevel: 5, totalSold: 19 },
+      { barcode: '729859469409', name: 'Rinnbar 50K Disposable Vape - Miami Mint (5%)', category: 'Vapes', currentStock: 0, reorderLevel: 5, totalSold: 33 },
+      { barcode: '729859469645', name: 'Rinnbar 50K Disposable Vape - Blue Razz B-Pop (5%)', category: 'Vapes', currentStock: 4, reorderLevel: 5, totalSold: 27 },
+      { barcode: '729859469706', name: 'Rinnbar 50K Disposable Vape - Strawberry Watermelon (5%)', category: 'Vapes', currentStock: 10, reorderLevel: 5, totalSold: 18 },
+      { barcode: '819913012594', name: 'JUULpods Menthol 5.0% (4-Pack)', category: 'Vapes', currentStock: 2, reorderLevel: 6, totalSold: 48 },
+      { barcode: '819913011429', name: 'JUULpods Virginia Tobacco 5.0% (4-Pack)', category: 'Vapes', currentStock: 4, reorderLevel: 6, totalSold: 41 },
+      { barcode: '819913011580', name: 'JUUL Device Kit Slate (with USB Charging Dock)', category: 'Vapes', currentStock: 6, reorderLevel: 3, totalSold: 11 },
+      { barcode: '849205023458', name: 'Vuse Alto Pods Menthol 5.0% (4-Pack)', category: 'Vapes', currentStock: 1, reorderLevel: 6, totalSold: 44 },
+      { barcode: '849205023540', name: 'Vuse Alto Pods Golden Tobacco 5.0% (4-Pack)', category: 'Vapes', currentStock: 5, reorderLevel: 6, totalSold: 25 },
+      { barcode: '849205018591', name: 'Vuse Alto Power Unit Kit Slate', category: 'Vapes', currentStock: 7, reorderLevel: 3, totalSold: 9 },
+      { barcode: '02657512', name: 'Newport Menthol Box (King Size)', category: 'Cigarettes', currentStock: 3, reorderLevel: 10, totalSold: 85 },
+      { barcode: '02657318', name: "Newport Menthol 100's Box", category: 'Cigarettes', currentStock: 6, reorderLevel: 10, totalSold: 64 },
+      { barcode: '02838423', name: 'Marlboro Gold Box (King Size)', category: 'Cigarettes', currentStock: 4, reorderLevel: 10, totalSold: 59 },
+      { barcode: '02835727', name: 'Marlboro Red Box (King Size)', category: 'Cigarettes', currentStock: 14, reorderLevel: 10, totalSold: 52 },
+      { barcode: '716165157496', name: 'RAW Perfecto Pre-Rolled Cone Tips (100 Count Box)', category: 'Accessories', currentStock: 2, reorderLevel: 5, totalSold: 31 },
+      { barcode: '716165177555', name: 'RAW Perforated Wide Tips (50 Tips)', category: 'Accessories', currentStock: 3, reorderLevel: 6, totalSold: 26 },
+      { barcode: '051497331542', name: 'Blazy Susan Perforated Pink Filter Tips (50 Tips)', category: 'Accessories', currentStock: 9, reorderLevel: 5, totalSold: 18 },
+      { barcode: '609249900036', name: 'ZYN Nicotine Pouches - Cool Mint 6mg', category: 'Loose Tobacco', currentStock: 2, reorderLevel: 8, totalSold: 62 },
+      { barcode: '609249903082', name: 'ZYN Nicotine Pouches - Wintergreen 6mg', category: 'Loose Tobacco', currentStock: 11, reorderLevel: 8, totalSold: 49 },
+      { barcode: '070137105251', name: 'Wood Tip Original Black & Mild (Single)', category: 'Cigars', currentStock: 4, reorderLevel: 12, totalSold: 55 },
+      { barcode: '716165177319', name: 'RAW Classic 1 1/4 Rolling Papers (50 Leaves)', category: 'Accessories', currentStock: 16, reorderLevel: 8, totalSold: 39 },
+      { barcode: '611269991000', name: 'Red Bull Energy Drink Original (8.4 fl oz)', category: 'Accessories', currentStock: 3, reorderLevel: 10, totalSold: 46 }
+    ];
+
+    let scriptUrl = localStorage.getItem(STORAGE.SCRIPT_URL) || '';
+    let inventoryItems = [];
+    let isUsingPreview = true;
+    let restockSortMode = 'priority'; // 'priority' | 'velocity'
+    let restockFilter = 'all'; // 'all' | 'vapes' | 'cigarettes' | 'tips' | 'other'
+    let todoData = null;
+
+    // =========================================================================
+    // 2. HELPERS & PRIORITY CLASSIFICATION
+    // =========================================================================
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function parseNum(val, fallback = 0) {
+      if (val === null || val === undefined || val === '') return fallback;
+      const n = typeof val === 'number' ? val : parseFloat(String(val).replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    // Classifies any product into the exact Greenbroad priority hierarchy
+    function classifyItemPriority(item) {
+      const name = (item.name || '').toLowerCase();
+      const cat = (item.category || '').toLowerCase();
+
+      if (name.includes('crossbar')) return PRIORITY_TIERS[0];
+      if (name.includes('kumi')) return PRIORITY_TIERS[1];
+      if (name.includes('rinnbar') || name.includes('rinbar')) return PRIORITY_TIERS[2];
+      if (name.includes('juul')) return PRIORITY_TIERS[3];
+      if (name.includes('vuse')) return PRIORITY_TIERS[4];
+      if (cat === 'vapes' || name.includes('vape') || name.includes('pod')) return PRIORITY_TIERS[5];
+
+      if (cat === 'cigarettes') return PRIORITY_TIERS[6];
+
+      // Rolling Tips (excludes Black & Mild Wood/Plastic Tip cigars)
+      const isCigar = cat === 'cigars' || name.includes('black & mild');
+      if (!isCigar && (name.includes('tips') || name.includes('filter tip') || name.includes('cone tip'))) {
+        return PRIORITY_TIERS[7];
+      }
+
+      return PRIORITY_TIERS[8];
+    }
+
+    function isItemLowStock(item) {
+      const stock = parseNum(item.currentStock, 0);
+      const reorder = Math.max(1, parseNum(item.reorderLevel, 5));
+      return stock <= reorder;
+    }
+
+    // Toast feedback (no alert/confirm)
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toastContainer');
+      const textEl = document.getElementById('toastText');
+      const iconEl = document.getElementById('toastIcon');
+      textEl.textContent = message;
+      iconEl.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+      iconEl.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400';
+      lucide.createIcons();
+
+      container.classList.remove('opacity-0', 'translate-y-2');
+      container.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.remove('opacity-100', 'translate-y-0');
+        container.classList.add('opacity-0', 'translate-y-2');
+      }, 2500);
+    }
+
+    // =========================================================================
+    // 3. DAY-OF-WEEK AWARE TO-DO LIST (SATURDAY RESTOCK SCHEDULE)
+    // =========================================================================
+
+    // Everyday simple store tasks that automatically appear every single day
+    const DAILY_ESSENTIALS = [
+      { id: 'ess_vapes', text: 'Front-face Crossbar, KUMI, Rinnbar, JUUL & Vuse vape displays', tag: 'Vape Push', priority: true },
+      { id: 'ess_counters', text: 'Wipe down checkout counter & glass display cases', tag: 'Daily Clean', priority: false },
+      { id: 'ess_floor', text: 'Sweep & mop the shop floor', tag: 'Daily Clean', priority: false },
+      { id: 'ess_backroom', text: 'Organize back room stock & break down empty boxes', tag: 'Back Room', priority: false },
+      { id: 'ess_cooler', text: 'Restock cold drink cooler & take out trash before close', tag: 'Closing', priority: false }
+    ];
+
+    // Day-specific tasks added on top of the everyday chores (0 = Sunday ... 6 = Saturday)
+    const WEEKLY_SPECIALS = {
+      0: {
+        dayName: 'Sunday',
+        theme: 'Weekend Reset & 10 PM Close',
+        tasks: [
+          { id: 'sun_1', text: 'Check vape shelf after Saturday rush & note any fast-movers', tag: 'Vape Push', priority: true },
+          { id: 'sun_2', text: 'Tidy rolling papers, RAW/Blazy tips & lighter racks (close at 10 PM)', tag: 'Store Ops', priority: false }
+        ]
+      },
+      1: {
+        dayName: 'Monday',
+        theme: 'Fresh Week Kickoff',
+        tasks: [
+          { id: 'mon_1', text: 'Review Priority Low Stock list after weekend sales', tag: 'Inventory', priority: true },
+          { id: 'mon_2', text: 'Organize back room overstock shelves by category', tag: 'Back Room', priority: false }
+        ]
+      },
+      2: {
+        dayName: 'Tuesday',
+        theme: 'Glass & Cigar Care',
+        tasks: [
+          { id: 'tue_1', text: 'Deep-clean vape & glassware display cases (inside & out)', tag: 'Daily Clean', priority: false },
+          { id: 'tue_2', text: 'Check Black & Mild singles/5-packs & ZYN pouch stock', tag: 'Inventory', priority: false }
+        ]
+      },
+      3: {
+        dayName: 'Wednesday',
+        theme: 'Mid-Week Vape Push',
+        tasks: [
+          { id: 'wed_1', text: 'Audit Crossbar, KUMI, Rinnbar, JUUL & Vuse flavors for mid-week gaps', tag: 'Vape Push', priority: true },
+          { id: 'wed_2', text: 'Check cigarette rack (Newport, Marlboro, Camel, Maverick) for low rows', tag: 'Inventory', priority: false }
+        ]
+      },
+      4: {
+        dayName: 'Thursday',
+        theme: 'Back Room & Tips Check',
+        tasks: [
+          { id: 'thu_1', text: 'Clear back room staging area to make room for Saturday delivery', tag: 'Back Room', priority: false },
+          { id: 'thu_2', text: 'Count rolling tips (RAW / Blazy Susan) & front-counter chargers', tag: 'Inventory', priority: false }
+        ]
+      },
+      5: {
+        dayName: 'Friday',
+        theme: 'Saturday Restock Prep',
+        tasks: [
+          { id: 'fri_1', text: 'Review Low Stock Buy List & tap "Copy Buy List" for tomorrow’s Saturday restock', tag: 'Prep for Sat', priority: true },
+          { id: 'fri_2', text: 'Top off weekend drinks & top-selling vapes before Friday night rush', tag: 'Vape Push', priority: true }
+        ]
+      },
+      6: {
+        dayName: 'Saturday',
+        theme: 'Saturday Restock Day',
+        tasks: [
+          { id: 'sat_1', text: 'SATURDAY RESTOCK: Receive distributor boxes & verify counts', tag: 'Saturday Restock', priority: true },
+          { id: 'sat_2', text: 'Scan distributor receipt in POS App → Restock tab to update Google Sheet', tag: 'Saturday Restock', priority: true },
+          { id: 'sat_3', text: 'Stock Crossbar, KUMI, Rinnbar, JUUL, Vuse, Cigarettes & Tips first', tag: 'Saturday Restock', priority: true }
+        ]
+      }
+    };
+
+    function buildTasksForDayIndex(dayIndex) {
+      const dayConfig = WEEKLY_SPECIALS[dayIndex] || WEEKLY_SPECIALS[1];
+      // Put day-specific priority tasks at the top, followed by everyday store essentials
+      return [
+        ...dayConfig.tasks.map(t => ({ ...t, done: false })),
+        ...DAILY_ESSENTIALS.map(t => ({ ...t, id: `${dayIndex}_${t.id}`, done: false }))
+      ];
+    }
+
+    function buildDefaultTasksForToday() {
+      return buildTasksForDayIndex(new Date().getDay());
+    }
+
+    function openWeeklyScheduleModal() {
+      const todayIdx = new Date().getDay();
+      const order = [1, 2, 3, 4, 5, 6, 0]; // Mon -> Sun
+      const container = document.getElementById('weeklyScheduleContent');
+
+      const essentialsHtml = `
+        <div class="rounded-2xl bg-white border border-gb-border p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-gb-deep">Every Single Day (Mon–Sun)</span>
+            <span class="px-2 py-0.5 rounded-full bg-gb-pill text-gb-deep text-[10px] font-extrabold">${DAILY_ESSENTIALS.length} Daily Chores</span>
+          </div>
+          <ul class="space-y-1 text-xs text-gb-ink">
+            ${DAILY_ESSENTIALS.map(t => `<li class="flex items-start gap-2"><span class="text-gb-primary font-black">•</span><span>${escapeHtml(t.text)}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      const daysHtml = order.map(idx => {
+        const cfg = WEEKLY_SPECIALS[idx];
+        const isToday = idx === todayIdx;
+        const isSat = idx === 6;
+        return `
+          <div class="rounded-2xl bg-white border ${isToday ? 'border-2 border-gb-primary shadow-sm' : isSat ? 'border-emerald-300' : 'border-gb-border'} p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-gb-ink">${cfg.dayName}</span>
+                ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-gb-primary text-white text-[10px] font-extrabold uppercase">Today</span>' : ''}
+                ${isSat && !isToday ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-gb-deep text-[10px] font-extrabold uppercase">Restock Day</span>' : ''}
+              </div>
+              <span class="text-[11px] font-semibold text-gb-muted">${escapeHtml(cfg.theme)}</span>
+            </div>
+            <ul class="space-y-1.5 text-xs text-gb-ink">
+              ${cfg.tasks.map(t => `
+                <li class="flex items-start gap-2">
+                  <span class="mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase shrink-0 ${t.priority ? 'bg-emerald-100 text-gb-deep' : 'bg-slate-100 text-slate-600'}">${escapeHtml(t.tag)}</span>
+                  <span class="font-medium leading-snug">${escapeHtml(t.text)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = essentialsHtml + daysHtml;
+      document.getElementById('weeklyScheduleModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeWeeklyScheduleModal() {
+      document.getElementById('weeklyScheduleModal').classList.add('hidden');
+    }
+
+    function loadOrInitDailyTodos() {
+      const todayKey = getTodayDateKey();
+      try {
+        const raw = localStorage.getItem(STORAGE.TODO_STATE);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.tasks)) {
+          todoData = parsed;
+          return;
+        }
+      } catch (e) {}
+
+      // Fresh day -> auto-generate today's checklist
+      todoData = {
+        dateKey: todayKey,
+        tasks: buildDefaultTasksForToday()
+      };
+      saveTodoData();
+    }
+
+    function saveTodoData() {
+      try { localStorage.setItem(STORAGE.TODO_STATE, JSON.stringify(todoData)); } catch (e) {}
+    }
+
+    function toggleTodoItem(id) {
+      if (!todoData) return;
+      const item = todoData.tasks.find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveTodoData();
+      renderTodoList();
+    }
+
+    function addCustomTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById('customTodoInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      todoData.tasks.push({
+        id: 'custom_' + Date.now().toString(36),
+        text,
+        tag: 'Custom',
+        priority: false,
+        done: false,
+        custom: true
+      });
+      input.value = '';
+      saveTodoData();
+      renderTodoList();
+      showToast('Task added for today');
+    }
+
+    function deleteCustomTodo(id) {
+      todoData.tasks = todoData.tasks.filter(t => t.id !== id);
+      saveTodoData();
+      renderTodoList();
+    }
+
+    function resetTodayChecklist() {
+      todoData = {
+        dateKey: getTodayDateKey(),
+        tasks: buildDefaultTasksForToday()
+      };
+      saveTodoData();
+      renderTodoList();
+      showToast("Today's checklist reset");
+    }
+
+    function renderTodoList() {
+      const listEl = document.getElementById('todoListContainer');
+      const tasks = todoData ? todoData.tasks : [];
+      const doneCount = tasks.filter(t => t.done).length;
+      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+
+      document.getElementById('kpiTasksDone').textContent = `${doneCount}/${tasks.length}`;
+      document.getElementById('kpiTasksSub').textContent = pct === 100 && tasks.length > 0 ? 'All done for today!' : `${pct}% completed`;
+      document.getElementById('todoProgressBar').style.width = `${pct}%`;
+
+      const dayName = new Date().toLocaleDateString([], { weekday: 'long' });
+      const isSat = new Date().getDay() === 6;
+      document.getElementById('todoDaySubtitle').textContent = isSat
+        ? 'Saturday Restock Day Checklist'
+        : `${dayName} Checklist • Auto-resets daily`;
+
+      listEl.innerHTML = tasks.map(task => {
+        const tagClass = task.priority
+          ? 'bg-emerald-100 text-gb-deep'
+          : 'bg-slate-100 text-slate-600';
+
+        return `
+          <div class="rounded-xl border ${task.done ? 'bg-slate-50/70 border-slate-200' : task.priority ? 'bg-gb-soft/60 border-emerald-200' : 'bg-white border-gb-border'} px-3 py-2.5 flex items-start gap-2.5 transition">
+            <button
+              type="button"
+              onclick="toggleTodoItem('${escapeHtml(task.id)}')"
+              class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${task.done ? 'bg-gb-primary border-gb-primary text-white' : 'bg-white border-slate-300 text-transparent hover:border-gb-primary'}"
+              aria-label="Toggle task"
+            >
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <div class="flex-1 min-w-0 cursor-pointer" onclick="toggleTodoItem('${escapeHtml(task.id)}')">
+              <p class="text-xs font-semibold leading-snug ${task.done ? 'task-done-text' : 'text-gb-ink'}">
+                ${escapeHtml(task.text)}
+              </p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${tagClass}">
+                ${escapeHtml(task.tag || 'Daily')}
+              </span>
+            </div>
+
+            ${task.custom ? `
+              <button type="button" onclick="deleteCustomTodo('${escapeHtml(task.id)}')" class="text-slate-400 hover:text-rose-500 p-1 shrink-0" aria-label="Remove task">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. SATURDAY SCHEDULE BANNER & HEADER DATE
+    // =========================================================================
+    function renderDateAndSaturdayBanner() {
+      const now = new Date();
+      const day = now.getDay(); // 0=Sun ... 6=Sat
+      const fullDate = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      document.getElementById('headerDateLine').textContent = `${fullDate} • 620 S Broad St, Philadelphia`;
+
+      const eyebrow = document.getElementById('satBannerEyebrow');
+      const title = document.getElementById('satBannerTitle');
+      const sub = document.getElementById('satBannerSub');
+      const banner = document.getElementById('saturdayBanner');
+
+      if (day === 6) {
+        banner.className = 'rounded-2xl bg-gradient-to-r from-emerald-800 via-gb-primary to-emerald-600 text-white px-5 py-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        eyebrow.textContent = 'RESTOCK DAY IS TODAY';
+        title.textContent = 'Saturday Restocking Day — Run Your Priority Buy List';
+        sub.textContent = 'Restock Crossbar, KUMI, Rinnbar, JUUL, Vuse, Cigarettes & Tips first, then scan the receipt in your POS app.';
+      } else if (day === 5) {
+        eyebrow.textContent = 'RESTOCK PREP • TOMORROW IS SATURDAY';
+        title.textContent = 'Tomorrow Is Saturday Restock Day';
+        sub.textContent = 'Double-check your low-stock vapes, cigarettes & tips below and copy your Buy List for tomorrow.';
+      } else {
+        const daysUntilSat = (6 - day + 7) % 7;
+        eyebrow.textContent = 'WEEKLY RESTOCK SCHEDULE';
+        title.textContent = `${daysUntilSat} Day${daysUntilSat === 1 ? '' : 's'} Until Saturday Restock`;
+        sub.textContent = 'Track fast-moving vapes & low-stock items all week so Saturday restocking is effortless.';
+      }
+    }
+
+    // =========================================================================
+    // 5. LIVE GOOGLE SHEETS SYNC (?action=catalog)
+    // =========================================================================
+    function checkUrlParamForScript() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramUrl = params.get('script') || params.get('url');
+        if (paramUrl && paramUrl.startsWith('http')) {
+          scriptUrl = paramUrl.trim();
+          localStorage.setItem(STORAGE.SCRIPT_URL, scriptUrl);
+          window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+        }
+      } catch (e) {}
+    }
+
+    async function syncFromGoogleSheet(showFeedback = false) {
+      if (!scriptUrl) {
+        isUsingPreview = true;
+        inventoryItems = PREVIEW_ITEMS.map(x => ({ ...x }));
+        renderAllDashboardData();
+        if (showFeedback) openConnectModal();
+        return;
+      }
+
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const sep = scriptUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${scriptUrl}${sep}action=catalog`, { redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const rawItems = Array.isArray(data && data.catalog)
+          ? data.catalog
+          : Array.isArray(data && data.items)
+          ? data.items
+          : null;
+
+        if (!rawItems) throw new Error('Invalid catalog payload');
+
+        // Map strictly operational fields (NEVER store or display prices/costs!)
+        inventoryItems = rawItems
+          .filter(it => it && (it.name || it.itemName))
+          .map(it => {
+            const starting = parseNum(it.startingStock, 0);
+            const current = parseNum(it.currentStock ?? it.stock, 0);
+            const explicitSold = parseNum(it.totalSold ?? it.sold ?? it.unitsSold, -1);
+            const estimatedSold = explicitSold >= 0 ? explicitSold : Math.max(0, starting - current);
+
+            return {
+              barcode: String(it.barcode || '').trim(),
+              name: String(it.name || it.itemName || 'Unnamed Item').trim(),
+              category: String(it.category || 'Accessories').trim(),
+              currentStock: current,
+              reorderLevel: Math.max(1, parseNum(it.reorderLevel, 5)),
+              totalSold: estimatedSold
+            };
+          });
+
+        isUsingPreview = false;
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE.CACHED_ITEMS, JSON.stringify(inventoryItems));
+        localStorage.setItem(STORAGE.LAST_SYNC, nowStr);
+
+        renderAllDashboardData();
+        if (showFeedback) showToast(`Synced ${inventoryItems.length} live items!`);
+      } catch (err) {
+        // Fallback to cached live items if available
+        try {
+          const cached = JSON.parse(localStorage.getItem(STORAGE.CACHED_ITEMS) || '[]');
+          if (cached.length) {
+            inventoryItems = cached;
+            isUsingPreview = false;
+            renderAllDashboardData();
+          }
+        } catch (e) {}
+        if (showFeedback) showToast('Could not reach Google Sheet. Check /exec URL.', true);
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    // =========================================================================
+    // 6. PRIORITY LOW STOCK LIST, VAPE SPOTLIGHT, TOP MOVERS & CATEGORY HEALTH
+    // =========================================================================
+    function getSortedLowStockItems() {
+      const lowItems = inventoryItems
+        .filter(isItemLowStock)
+        .map(item => ({
+          ...item,
+          tier: classifyItemPriority(item),
+          suggestedOrder: Math.max(1, (item.reorderLevel * 2) - item.currentStock)
+        }));
+
+      lowItems.sort((a, b) => {
+        if (restockSortMode === 'priority') {
+          // 1. Strict brand/category priority: Crossbar -> KUMI -> Rinnbar -> JUUL -> Vuse -> Cigarettes -> Tips -> Other
+          if (a.tier.rank !== b.tier.rank) return a.tier.rank - b.tier.rank;
+          // 2. Most sold first within that tier
+          if (b.totalSold !== a.totalSold) return b.totalSold - a.totalSold;
+          // 3. Out-of-stock (0) before low-stock
+          return a.currentStock - b.currentStock;
+        } else {
+          // Pure "Most Sold First" mode
+          if (b.totalSold !== a.totalSold) return b.totalSold - a.totalSold;
+          if (a.tier.rank !== b.tier.rank) return a.tier.rank - b.tier.rank;
+          return a.currentStock - b.currentStock;
+        }
+      });
+
+      return lowItems;
+    }
+
+    function setRestockSortMode(mode) {
+      restockSortMode = mode;
+      const btnP = document.getElementById('sortPriorityBtn');
+      const btnV = document.getElementById('sortVelocityBtn');
+      if (mode === 'priority') {
+        btnP.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-gb-primary text-white transition';
+        btnV.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gb-muted hover:text-gb-ink transition';
+      } else {
+        btnV.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-gb-primary text-white transition';
+        btnP.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gb-muted hover:text-gb-ink transition';
+      }
+      renderLowStockList();
+    }
+
+    function setRestockFilter(filterKey) {
+      restockFilter = filterKey;
+      document.querySelectorAll('.restock-filter-btn').forEach(btn => {
+        const key = btn.getAttribute('data-filter');
+        if (key === filterKey) {
+          btn.className = 'restock-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-gb-ink text-white shrink-0 transition';
+        } else {
+          btn.className = 'restock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gb-bg border border-gb-border text-gb-muted hover:text-gb-ink shrink-0 transition';
+        }
+      });
+      renderLowStockList();
+    }
+
+    function renderLowStockList() {
+      const allLow = getSortedLowStockItems();
+      document.getElementById('lowStockTotalPill').textContent = allLow.length;
+
+      const q = (document.getElementById('restockSearchInput').value || '').trim().toLowerCase();
+      let filtered = allLow;
+      if (restockFilter !== 'all') {
+        filtered = filtered.filter(it => it.tier.group === restockFilter);
+      }
+      if (q) {
+        filtered = filtered.filter(it =>
+          it.name.toLowerCase().includes(q) ||
+          it.category.toLowerCase().includes(q) ||
+          it.tier.label.toLowerCase().includes(q)
+        );
+      }
+
+      const container = document.getElementById('lowStockListContainer');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-gb-soft border border-gb-border text-gb-primary flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-extrabold text-gb-ink">All stocked up here!</p>
+            <p class="text-xs text-gb-muted mt-1">No low-stock items match this filter.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map((it, idx) => {
+        const isOut = it.currentStock <= 0;
+        const stockBadge = isOut
+          ? 'bg-rose-100 text-rose-700 border-rose-200'
+          : 'bg-amber-100 text-amber-800 border-amber-200';
+        const stockText = isOut ? 'OUT (0)' : `${it.currentStock} left`;
+
+        return `
+          <div class="px-4 sm:px-5 py-3.5 hover:bg-gb-bg/60 transition flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              <span class="w-6 h-6 rounded-lg bg-gb-bg border border-gb-border text-[11px] font-mono font-extrabold text-gb-muted flex items-center justify-center shrink-0 mt-0.5">
+                ${idx + 1}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wider ${it.tier.badgeClass}">
+                    ${escapeHtml(it.tier.label)}
+                  </span>
+                  ${it.totalSold > 0 ? `
+                    <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[10px] font-bold">
+                      ${it.totalSold} sold
+                    </span>
+                  ` : ''}
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-gb-ink leading-snug">
+                  ${escapeHtml(it.name)}
+                </p>
+                <p class="text-[11px] text-gb-muted mt-0.5">
+                  Reorder at ${it.reorderLevel} • Suggested buy: <span class="font-bold text-gb-deep">+${it.suggestedOrder}</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <span class="inline-block px-2.5 py-1 rounded-xl border font-mono text-xs font-extrabold ${stockBadge}">
+                ${stockText}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderVapeSpotlight() {
+      const targetBrands = [
+        { key: 'crossbar', label: '1. Crossbar' },
+        { key: 'kumi', label: '2. KUMI' },
+        { key: 'rinnbar', label: '3. Rinnbar' },
+        { key: 'juul', label: '4. JUUL' },
+        { key: 'vuse', label: '5. Vuse' }
+      ];
+
+      const container = document.getElementById('vapeBrandSpotlightList');
+      container.innerHTML = targetBrands.map(brand => {
+        const matches = inventoryItems.filter(it => classifyItemPriority(it).key === brand.key);
+        const total = matches.length;
+        const lowCount = matches.filter(isItemLowStock).length;
+        const outCount = matches.filter(it => it.currentStock <= 0).length;
+        const healthyPct = total > 0 ? Math.round(((total - lowCount) / total) * 100) : 100;
+
+        const barColor = outCount > 0 ? 'bg-rose-500' : lowCount > 0 ? 'bg-amber-500' : 'bg-gb-primary';
+        const statusText = total === 0
+          ? 'No items synced'
+          : outCount > 0
+          ? `${outCount} out • ${lowCount} low`
+          : lowCount > 0
+          ? `${lowCount} low of ${total}`
+          : `All ${total} stocked`;
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-gb-ink">${brand.label}</span>
+              <span class="font-mono text-[11px] font-bold ${outCount > 0 ? 'text-rose-600' : lowCount > 0 ? 'text-amber-700' : 'text-gb-primary'}">
+                ${statusText}
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-gb-bg overflow-hidden border border-gb-border/60">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${total ? healthyPct : 0}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTopMovers() {
+      const sorted = [...inventoryItems]
+        .filter(it => it.totalSold > 0)
+        .sort((a, b) => b.totalSold - a.totalSold)
+        .slice(0, 8);
+
+      const container = document.getElementById('topMoversList');
+      if (!sorted.length) {
+        container.innerHTML = `
+          <div class="sm:col-span-2 rounded-xl bg-gb-bg border border-gb-border p-4 text-center text-xs text-gb-muted">
+            Sales velocity will appear here as items are scanned in your POS app.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sorted.map((it, idx) => {
+        const tier = classifyItemPriority(it);
+        const low = isItemLowStock(it);
+        return `
+          <div class="rounded-xl bg-gb-bg/70 border border-gb-border p-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[10px] font-mono font-extrabold text-gb-muted">#${idx + 1}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase border ${tier.badgeClass}">${escapeHtml(tier.label)}</span>
+              </div>
+              <p class="text-xs font-bold text-gb-ink truncate">${escapeHtml(it.name)}</p>
+              <p class="text-[10px] font-semibold mt-0.5 ${low ? 'text-amber-700' : 'text-gb-muted'}">
+                Stock left: ${it.currentStock}
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block font-mono text-sm font-black text-gb-deep">${it.totalSold}</span>
+              <span class="block text-[9px] font-bold uppercase text-gb-muted">units</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryHealth() {
+      const groups = {};
+      inventoryItems.forEach(it => {
+        const cat = it.category || 'Other';
+        if (!groups[cat]) groups[cat] = { total: 0, healthy: 0 };
+        groups[cat].total++;
+        if (!isItemLowStock(it)) groups[cat].healthy++;
+      });
+
+      const entries = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
+      const container = document.getElementById('categoryHealthList');
+
+      container.innerHTML = entries.map(([cat, stats]) => {
+        const pct = stats.total ? Math.round((stats.healthy / stats.total) * 100) : 100;
+        const barColor = pct < 50 ? 'bg-rose-500' : pct < 80 ? 'bg-amber-500' : 'bg-gb-primary';
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-gb-ink">${escapeHtml(cat)}</span>
+              <span class="font-mono text-[11px] font-bold text-gb-muted">${stats.healthy}/${stats.total} OK (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-gb-bg overflow-hidden border border-gb-border/60">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderKPIsAndStatus() {
+      const outCount = inventoryItems.filter(it => it.currentStock <= 0).length;
+      const lowOnlyCount = inventoryItems.filter(it => it.currentStock > 0 && isItemLowStock(it)).length;
+
+      const vapes = inventoryItems.filter(it => classifyItemPriority(it).group === 'vapes');
+      const vapesLow = vapes.filter(isItemLowStock).length;
+      const vapeHealthPct = vapes.length ? Math.round(((vapes.length - vapesLow) / vapes.length) * 100) : 100;
+
+      document.getElementById('kpiOutOfStock').textContent = outCount;
+      document.getElementById('kpiLowStock').textContent = lowOnlyCount;
+      document.getElementById('kpiVapeHealth').textContent = `${vapeHealthPct}%`;
+      document.getElementById('kpiVapeSub').textContent = `${vapesLow} vape${vapesLow === 1 ? '' : 's'} need restock`;
+
+      const badge = document.getElementById('liveModeBadge');
+      const previewBanner = document.getElementById('previewNoticeBanner');
+      const lastSyncEl = document.getElementById('lastSyncedLabel');
+
+      if (isUsingPreview) {
+        badge.textContent = 'Preview Data';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 shrink-0';
+        previewBanner.classList.remove('hidden');
+        lastSyncEl.textContent = 'Preview Mode';
+      } else {
+        badge.textContent = 'Live Sheet';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gb-pill text-gb-deep shrink-0';
+        previewBanner.classList.add('hidden');
+        const savedTime = localStorage.getItem(STORAGE.LAST_SYNC);
+        lastSyncEl.textContent = savedTime ? `Synced ${savedTime}` : 'Live';
+      }
+    }
+
+    function renderAllDashboardData() {
+      renderKPIsAndStatus();
+      renderLowStockList();
+      renderVapeSpotlight();
+      renderTopMovers();
+      renderCategoryHealth();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. 1-CLICK COPY PRIORITY BUY LIST (FOR SATURDAY DISTRIBUTOR RUN)
+    // =========================================================================
+    function copyPriorityBuyList() {
+      const lowItems = getSortedLowStockItems();
+      if (!lowItems.length) {
+        showToast('No low-stock items to copy!');
+        return;
+      }
+
+      const todayStr = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+      const lines = [
+        `GREENBROAD SMOKE SHOP — PRIORITY BUY LIST (${todayStr})`,
+        `Order: Crossbar -> KUMI -> Rinnbar -> JUUL -> Vuse -> Cigarettes -> Tips`,
+        '--------------------------------------------------'
+      ];
+
+      lowItems.forEach((it, idx) => {
+        const status = it.currentStock <= 0 ? 'OUT OF STOCK' : `${it.currentStock} left`;
+        lines.push(`${idx + 1}. [${it.tier.label}] ${it.name} — ${status} (Buy +${it.suggestedOrder})`);
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${lowItems.length} priority items to clipboard!`);
+      } catch (e) {
+        showToast('Could not copy Buy List', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 8. CONNECT SHEET MODAL
+    // =========================================================================
+    function openConnectModal() {
+      document.getElementById('sheetUrlInput').value = scriptUrl || '';
+      document.getElementById('connectModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConnectModal() {
+      document.getElementById('connectModal').classList.add('hidden');
+    }
+
+    async function saveSheetUrlAndSync() {
+      const val = document.getElementById('sheetUrlInput').value.trim();
+      if (!val || !val.startsWith('http')) {
+        showToast('Paste a valid https://.../exec URL', true);
+        return;
+      }
+      scriptUrl = val;
+      localStorage.setItem(STORAGE.SCRIPT_URL, scriptUrl);
+      closeConnectModal();
+      await syncFromGoogleSheet(true);
+    }
+
+    function usePreviewMode() {
+      scriptUrl = '';
+      localStorage.removeItem(STORAGE.SCRIPT_URL);
+      isUsingPreview = true;
+      inventoryItems = PREVIEW_ITEMS.map(x => ({ ...x }));
+      closeConnectModal();
+      renderAllDashboardData();
+      showToast('Switched to Preview Data');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & AUTO-DAILY REFRESH
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      checkUrlParamForScript();
+      renderDateAndSaturdayBanner();
+      loadOrInitDailyTodos();
+      renderTodoList();
+
+      if (scriptUrl) {
+        // Load cached live data immediately while fetching fresh numbers
+        try {
+          const cached = JSON.parse(localStorage.getItem(STORAGE.CACHED_ITEMS) || '[]');
+          if (cached.length) {
+            inventoryItems = cached;
+            isUsingPreview = false;
+            renderAllDashboardData();
+          }
+        } catch (e) {}
+        syncFromGoogleSheet(false);
+      } else {
+        inventoryItems = PREVIEW_ITEMS.map(x => ({ ...x }));
+        renderAllDashboardData();
+      }
+
+      // Auto-refresh when returning to the tab (and reset checklist if a new day started)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          if (todoData && todoData.dateKey !== getTodayDateKey()) {
+            renderDateAndSaturdayBanner();
+            loadOrInitDailyTodos();
+            renderTodoList();
+          }
+          if (scriptUrl) syncFromGoogleSheet(false);
+        }
+      });
+
+      // Automatic midnight rollover check (in case the dashboard stays open overnight on a store screen)
+      setInterval(() => {
+        if (todoData && todoData.dateKey !== getTodayDateKey()) {
+          renderDateAndSaturdayBanner();
+          loadOrInitDailyTodos();
+          renderTodoList();
+          if (scriptUrl) syncFromGoogleSheet(false);
+        }
+      }, 60000);
+    });
+  </script>
+</body>
+</html>
