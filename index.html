@@ -1764,9 +1764,10 @@
       document.getElementById('cameraStatusTitle').textContent = 'Starting Camera...';
       document.getElementById('cameraStatusDesc').textContent = 'Connecting to HD video feed...';
 
+      // Request 1080p so small 8-digit cigarette (UPC-E) barcodes stay crisp on iPhone 15 / Pro Max
       const videoConstraints = {
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
         focusMode: { ideal: 'continuous' }
       };
       if (selectedDeviceId) videoConstraints.deviceId = { exact: selectedDeviceId };
@@ -1911,7 +1912,7 @@
       clearInterval(scanLoopTimer);
       scanTickCount = 0;
 
-      const engineLabel = nativeDetector ? 'Live • Native + Multi' : 'Live • Quagga + ZXing';
+      const engineLabel = nativeDetector ? 'Live • Native + Multi' : 'Live • iOS HD Multi';
       document.getElementById('activeEnginePill').textContent = engineLabel;
 
       scanLoopTimer = setInterval(async () => {
@@ -1933,19 +1934,26 @@
           const srcX = Math.floor((vw - srcW) / 2);
           const srcY = Math.floor((vh - srcH) / 2);
 
+          // Keep higher resolution (up to 1280px wide) so thin UPC-E cigarette bars don't blur together
           const fullCanvas = document.getElementById('fullCanvas');
-          fullCanvas.width = Math.min(srcW, 960);
+          fullCanvas.width = Math.min(srcW, 1280);
           fullCanvas.height = Math.round((fullCanvas.width / srcW) * srcH);
           const fullCtx = fullCanvas.getContext('2d', { willReadFrequently: true });
           fullCtx.drawImage(video, srcX, srcY, srcW, srcH, 0, 0, fullCanvas.width, fullCanvas.height);
 
+          // Center horizontal strip focused tightly on the 1D retail barcode target box
           const stripCanvas = document.getElementById('stripCanvas');
-          const stripH = Math.floor(fullCanvas.height * 0.45);
+          const stripH = Math.floor(fullCanvas.height * 0.44);
           const stripY = Math.floor((fullCanvas.height - stripH) / 2);
           stripCanvas.width = fullCanvas.width;
           stripCanvas.height = stripH;
           const stripCtx = stripCanvas.getContext('2d', { willReadFrequently: true });
           stripCtx.drawImage(fullCanvas, 0, stripY, fullCanvas.width, stripH, 0, 0, stripCanvas.width, stripH);
+
+          // On alternating ticks, boost contrast to cut through shiny cigarette cellophane glare
+          if (scanTickCount % 2 === 1) {
+            enhanceBarcodeContrast(stripCtx, stripCanvas.width, stripCanvas.height);
+          }
 
           if (nativeDetector) {
             try {
@@ -1960,10 +1968,13 @@
           }
 
           if (window.Quagga && scanTickCount % 2 === 0) {
-            const qCode = await decodeWithQuagga(stripCanvas);
+            // Alternate 'small' (tiny cigarette UPC-E packs) and 'medium' (standard bottles/vapes)
+            const patchSize = scanTickCount % 4 === 0 ? 'small' : 'medium';
+            const qCode = await decodeWithQuagga(stripCanvas, patchSize);
             if (qCode) {
               const now = Date.now();
-              if (lastQuaggaRead.code === qCode && (now - lastQuaggaRead.time) <= 800) {
+              // 1.8s confirmation window keeps accuracy high without dropping slower iPhone reads
+              if (lastQuaggaRead.code === qCode && (now - lastQuaggaRead.time) <= 1800) {
                 lastQuaggaRead = { code: '', time: 0 };
                 routeDetectedBarcode(qCode);
                 isDecodingFrame = false;
@@ -1975,7 +1986,10 @@
           }
 
           if (zxingReader && scanTickCount % 2 === 1) {
-            const zCode = await decodeWithZXing(fullCanvas);
+            // Run ZXing on the cropped high-contrast strip first (much faster & sharper for UPC-E),
+            // and fall back to fullCanvas every 4th tick for QR codes
+            const targetCanvas = scanTickCount % 4 === 3 ? fullCanvas : stripCanvas;
+            const zCode = await decodeWithZXing(targetCanvas);
             if (zCode) {
               routeDetectedBarcode(zCode);
               isDecodingFrame = false;
@@ -1985,21 +1999,40 @@
         } catch (e) {}
 
         isDecodingFrame = false;
-      }, 120);
+      }, 110);
     }
 
-    function decodeWithQuagga(canvas) {
+    // Cuts through glossy cellophane wrap glare on cigarette packs
+    function enhanceBarcodeContrast(ctx, w, h) {
+      try {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const contrast = 1.45;
+        const intercept = 128 * (1 - contrast);
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          let v = gray * contrast + intercept;
+          if (v < 0) v = 0;
+          else if (v > 255) v = 255;
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } catch (e) {}
+    }
+
+    function decodeWithQuagga(canvas, patchSize = 'small') {
       return new Promise((resolve) => {
         try {
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
           window.Quagga.decodeSingle({
             src: dataUrl,
             numOfWorkers: 0,
             locate: true,
-            inputStream: { size: 800 },
-            locator: { patchSize: 'medium', halfSample: false },
+            inputStream: { size: 960 },
+            locator: { patchSize: patchSize, halfSample: false },
             decoder: {
-              readers: ['upc_reader', 'upc_e_reader', 'ean_reader', 'ean_8_reader', 'code_128_reader', 'code_39_reader', 'i2of5_reader', 'codabar_reader']
+              // Prioritize UPC-E (8-digit cigarette packs) & UPC-A first
+              readers: ['upc_e_reader', 'upc_reader', 'ean_reader', 'ean_8_reader', 'code_128_reader', 'code_39_reader', 'i2of5_reader', 'codabar_reader']
             }
           }, (result) => {
             resolve(result && result.codeResult && result.codeResult.code ? result.codeResult.code : null);
@@ -2012,7 +2045,7 @@
 
     async function decodeWithZXing(canvas) {
       try {
-        const res = await zxingReader.decodeFromImageUrl(canvas.toDataURL('image/png'));
+        const res = await zxingReader.decodeFromImageUrl(canvas.toDataURL('image/jpeg', 0.92));
         return res && res.getText ? res.getText() : null;
       } catch (e) {
         return null;
